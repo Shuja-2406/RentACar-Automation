@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>DriveNova — Arac Kiralama Otomasyonu</value></data>
+  <data name="Splash_Loading" xml:space="preserve"><value>Filo, fiyatlandirma motoru ve veritabani yukleniyor...</value></data>
+  <data name="Login_Headline" xml:space="preserve"><value>MUKEMMEL YOLCULUGUN BASLASIN</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Filo, rezervasyon, kiralama ve yapay zeka yonetimi icin giris yapin</value></data>
+  <data name="Login_Username" xml:space="preserve"><value>Kullanici Adi</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Sifre</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>GIRIS YAP</value></data>
+  <data name="Login_InvalidCredentials" xml:space="preserve"><value>Kullanici adi veya sifre hatali.</value></data>
+  <data name="Menu_Dashboard" xml:space="preserve"><value>Kontrol Paneli</value></data>
+  <data name="Menu_Fleet" xml:space="preserve"><value>Filo ve Araclar</value></data>
+  <data name="Menu_Customers" xml:space="preserve"><value>Musteriler</value></data>
+  <data name="Menu_Reservations" xml:space="preserve"><value>Rezervasyonlar</value></data>
+  <data name="Menu_NewRental" xml:space="preserve"><value>Yeni Kiralama</value></data>
+  <data name="Menu_Returns" xml:space="preserve"><value>Arac Iade</value></data>
+  <data name="Menu_Payments" xml:space="preserve"><value>Odemeler</value></data>
+  <data name="Menu_Maintenance" xml:space="preserve"><value>Bakim</value></data>
+  <data name="Menu_Reports" xml:space="preserve"><value>Raporlar</value></data>
+  <data name="Menu_AiAssistant" xml:space="preserve"><value>Yapay Zeka Asistani</value></data>
+  <data name="Menu_Lookups" xml:space="preserve"><value>Tanimlamalar</value></data>
+  <data name="Menu_Users" xml:space="preserve"><value>Kullanicilar</value></data>
+  <data name="Menu_Logout" xml:space="preserve"><value>Cikis Yap</value></data>
+  <data name="Dash_Welcome" xml:space="preserve"><value>Tekrar hos geldiniz, {0}</value></data>
+  <data name="Dash_TotalFleet" xml:space="preserve"><value>Toplam Filo</value></data>
+  <data name="Dash_Available" xml:space="preserve"><value>Musait</value></data>
+  <data name="Dash_Rented" xml:space="preserve"><value>Kirada</value></data>
+  <data name="Dash_MonthRevenue" xml:space="preserve"><value>Aylik Gelir</value></data>
+  <data name="Dash_OverdueAlert" xml:space="preserve"><value>Gecikmis Kiralamalar</value></data>
+  <data name="Dash_InsuranceAlertTitle" xml:space="preserve"><value>Filo Uyari Bildirimi</value></data>
+  <data name="Dash_InsuranceAlertBody" xml:space="preserve"><value>{0} aracin sigorta veya muayene suresi 15 gun icinde doluyor.</value></data>
+  <data name="Btn_Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="Btn_Language" xml:space="preserve"><value>TR / EN</value></data>
+  <data name="Status_Available" xml:space="preserve"><value>Musait</value></data>
+  <data name="Status_Rented" xml:space="preserve"><value>Kirada</value></data>
+  <data name="Status_Reserved" xml:space="preserve"><value>Rezerve</value></data>
+  <data name="Status_Maintenance" xml:space="preserve"><value>Bakimda</value></data>
+  <data name="Status_Overdue" xml:space="preserve"><value>Gecikmis</value></data>
+  <data name="Err_InvalidEmail" xml:space="preserve"><value>Lutfen gecerli bir e-posta adresi girin.</value></data>
+  <data name="Err_InvalidPlate" xml:space="preserve"><value>Plaka Turkiye formatina uygun olmalidir (orn. 34ABC123).</value></data>
+  <data name="Err_NegativeMileage" xml:space="preserve"><value>Kilometre negatif olamaz.</value></data>
+  <data name="Err_InvalidDailyPrice" xml:space="preserve"><value>Gunluk ucret sifirdan buyuk olmalidir.</value></data>
+  <data name="Err_VehicleNotAvailable" xml:space="preserve"><value>{0} plakali arac secilen tarihler icin musait degil.</value></data>
+  <data name="Err_CustomerBlacklisted" xml:space="preserve"><value>Bu musteri kara listede oldugu icin arac kiralayamaz.</value></data>
+  <data name="Err_DriverTooYoung" xml:space="preserve"><value>Bu arac kategorisi icin surucu en az {0} yasinda olmalidir.</value></data>
+  <data name="Err_InsufficientLicenseYears" xml:space="preserve"><value>Surucu en az {0} yillik ehliyete sahip olmalidir.</value></data>
+  <data name="Err_InvalidReturnKm" xml:space="preserve"><value>Iade kilometresi teslim kilometresi olan {0} km'den kucuk olamaz.</value></data>
+  <data name="Err_InvalidDateRange" xml:space="preserve"><value>Iade tarihi alis tarihinden sonra olmalidir.</value></data>
+  <data name="Err_RequiredFields" xml:space="preserve"><value>Lutfen tum zorunlu alanlari doldurun.</value></data>
+  <data name="Err_UnderageCustomer" xml:space="preserve"><value>Musteri en az 18 yasinda olmalidir.</value></data>
+  <data name="Err_DuplicatePlate" xml:space="preserve"><value>{0} plakali arac zaten kayitli.</value></data>
+  <data name="Err_DuplicateUsername" xml:space="preserve"><value>Bu kullanici adi zaten alinmis.</value></data>
+  <data name="Err_VehicleHasHistory" xml:space="preserve"><value>Kiralama gecmisi olan bir arac silinemez.</value></data>
+  <data name="Err_CustomerHasHistory" xml:space="preserve"><value>Kiralama gecmisi olan bir musteri silinemez.</value></data>
+  <data name="Err_RentalAlreadyCompleted" xml:space="preserve"><value>Bu kiralama zaten tamamlanmis.</value></data>
+</root>
