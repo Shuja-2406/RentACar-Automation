@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using RentACar.Business.Services;
+using RentACar.UI.Forms;
+using RentACar.UI.Localization;
+using RentACar.UI.Theming;
 
 namespace RentACar.UI
 {
@@ -9,6 +12,16 @@ namespace RentACar.UI
         static void Main(string[] args)
         {
             ApplicationConfiguration.Initialize();
+            DriveNovaTheme.Initialize();
+
+            Application.ThreadException += (_, e) =>
+            {
+                DevExpress.XtraEditors.XtraMessageBox.Show(
+                    LanguageManager.Instance.FormatException(e.Exception),
+                    LanguageManager.Instance.Get("AppTitle"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            };
 
             var config = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
@@ -19,24 +32,39 @@ namespace RentACar.UI
             var connStr = config.GetConnectionString("DefaultConnection")
                 ?? "Server=(localdb)\\MSSQLLocalDB;Database=RentACarDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
-            try
+            if (args.Contains("--seed-only"))
             {
                 DatabaseBootstrapper.InitializeAsync(connStr).GetAwaiter().GetResult();
+                return;
             }
-            catch (Exception ex)
+
+            using (var splash = new SplashForm())
             {
-                MessageBox.Show(
-                    $"Database initialization failed:\n{ex.Message}",
-                    "DriveNova Rent a Car",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-                return;
+                splash.Show();
+                Application.DoEvents();
+                try
+                {
+                    DatabaseBootstrapper.InitializeAsync(connStr).GetAwaiter().GetResult();
+                }
+                catch (Exception ex)
+                {
+                    splash.Close();
+                    MessageBox.Show(
+                        $"Database initialization failed:\n{ex.Message}",
+                        "DriveNova",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
+                splash.CloseSmoothlyAsync().GetAwaiter().GetResult();
             }
 
-            if (args.Contains("--seed-only"))
+            var services = new AppServices(connStr);
+            using var login = new LoginForm(services.CreateAuthService());
+            if (login.ShowDialog() != DialogResult.OK || login.AuthenticatedUser == null)
                 return;
 
-            Application.Run(new Form1());
+            Application.Run(new MainForm(services, login.AuthenticatedUser));
         }
     }
 }
