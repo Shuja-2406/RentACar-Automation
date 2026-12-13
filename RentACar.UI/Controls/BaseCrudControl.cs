@@ -34,22 +34,24 @@ namespace RentACar.UI.Controls
             Padding = new Padding(24, 18, 24, 18);
             DoubleBuffered = true;
 
-            HeaderPanel = new Panel { Dock = DockStyle.Top, Height = 70 };
+            HeaderPanel = new Panel { Dock = DockStyle.Top, Height = 76 };
             TitleLabel = new LabelControl
             {
                 Location = new Point(0, 2),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(700, 38)
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 760
             };
-            TitleLabel.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
+            TitleLabel.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 23f, FontStyle.Bold);
+            TitleLabel.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
 
             SubtitleLabel = new LabelControl
             {
-                Location = new Point(2, 42),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(800, 22)
+                Location = new Point(2, 46),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 820
             };
             SubtitleLabel.Appearance.Font = new Font("Segoe UI", 9.5f);
+            SubtitleLabel.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
             HeaderPanel.Controls.AddRange(new Control[] { TitleLabel, SubtitleLabel });
 
             ToolbarPanel = new Panel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(0, 6, 0, 6) };

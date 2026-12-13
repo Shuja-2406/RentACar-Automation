@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using RentACar.Business.Services;
 using RentACar.UI.Localization;
@@ -13,7 +14,7 @@ namespace RentACar.UI.Controls
         private readonly string _userFullName;
         private readonly Action<string> _navigate;
 
-        private readonly Panel _heroPanel;
+        private readonly BufferedPanel _heroPanel;
         private readonly LabelControl _lblWelcome;
         private readonly LabelControl _lblHeroSub;
         private readonly SimpleButton _btnBrowseFleet;
@@ -28,8 +29,8 @@ namespace RentACar.UI.Controls
         private readonly KpiCard _cardRevenue;
         private readonly KpiCard _cardOverdue;
 
-        // Animated Showroom Carousel
-        private readonly Panel _showroomCard;
+        // Flicker-free Animated Showroom Carousel
+        private readonly BufferedPanel _showroomCard;
         private readonly LabelControl _lblShowroomTitle;
         private readonly LabelControl _lblShowroomSub;
         private readonly LabelControl _lblCarName;
@@ -59,41 +60,45 @@ namespace RentACar.UI.Controls
             _navigate = navigate;
 
             Dock = DockStyle.Fill;
-            Padding = new Padding(24, 16, 24, 20);
+            Padding = new Padding(24, 14, 24, 20);
             DoubleBuffered = true;
 
-            _heroPanel = new Panel
+            _heroPanel = new BufferedPanel
             {
                 Dock = DockStyle.Top,
-                Height = 196
+                Height = 204
             };
             _heroPanel.Paint += PaintHero;
             _heroPanel.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_heroPanel, 16);
 
             _lblWelcome = new LabelControl
             {
-                Location = new Point(30, 28),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(760, 46)
+                Location = new Point(30, 24),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 860
             };
-            _lblWelcome.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 28f, FontStyle.Bold);
+            _lblWelcome.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 25f, FontStyle.Bold);
             _lblWelcome.Appearance.ForeColor = Color.White;
             _lblWelcome.Appearance.BackColor = Color.Transparent;
+            _lblWelcome.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
             _lblHeroSub = new LabelControl
             {
                 Location = new Point(32, 78),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(680, 24)
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 740
             };
             _lblHeroSub.Appearance.Font = new Font("Segoe UI", 10f);
             _lblHeroSub.Appearance.ForeColor = Color.FromArgb(215, 222, 236);
             _lblHeroSub.Appearance.BackColor = Color.Transparent;
+            _lblHeroSub.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
-            _btnBrowseFleet = new SimpleButton { Location = new Point(32, 124), Size = new Size(176, 42) };
+            _btnBrowseFleet = new SimpleButton { Location = new Point(32, 128), Size = new Size(190, 42) };
+            _btnBrowseFleet.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
             _btnBrowseFleet.Click += (_, _) => _navigate("fleet");
 
-            _btnNewRental = new SimpleButton { Location = new Point(220, 124), Size = new Size(176, 42) };
+            _btnNewRental = new SimpleButton { Location = new Point(236, 128), Size = new Size(182, 42) };
+            _btnNewRental.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
             _btnNewRental.Click += (_, _) => _navigate("new_rental");
 
             _heroPanel.Controls.AddRange(new Control[] { _lblWelcome, _lblHeroSub, _btnBrowseFleet, _btnNewRental });
@@ -101,7 +106,7 @@ namespace RentACar.UI.Controls
             _kpiRow = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 142,
+                Height = 148,
                 ColumnCount = 5,
                 RowCount = 1,
                 Padding = new Padding(0, 16, 0, 0)
@@ -122,38 +127,38 @@ namespace RentACar.UI.Controls
             _kpiRow.Controls.Add(_cardRevenue, 3, 0);
             _kpiRow.Controls.Add(_cardOverdue, 4, 0);
 
-            // Animated Showroom Showcase
+            // Flicker-free Animated Showroom Showcase
             var showroomWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 16, 0, 0) };
-            _showroomCard = new Panel { Dock = DockStyle.Fill, Cursor = Cursors.Hand };
+            _showroomCard = new BufferedPanel { Dock = DockStyle.Fill, Cursor = Cursors.Hand };
             _showroomCard.Paint += PaintShowroom;
             _showroomCard.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_showroomCard, 16);
             _showroomCard.Click += (_, _) => _navigate("fleet");
 
-            _lblShowroomTitle = new LabelControl { Location = new Point(28, 22), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(520, 22) };
+            _lblShowroomTitle = new LabelControl { Location = new Point(28, 22), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 540 };
             _lblShowroomTitle.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
             _lblShowroomTitle.Appearance.BackColor = Color.Transparent;
 
-            _lblCarName = new LabelControl { Location = new Point(28, 52), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(540, 44) };
-            _lblCarName.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 26f, FontStyle.Bold);
+            _lblCarName = new LabelControl { Location = new Point(28, 50), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 540 };
+            _lblCarName.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
             _lblCarName.Appearance.ForeColor = Color.White;
             _lblCarName.Appearance.BackColor = Color.Transparent;
 
-            _lblCarMeta = new LabelControl { Location = new Point(30, 102), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(520, 24) };
+            _lblCarMeta = new LabelControl { Location = new Point(30, 102), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 520 };
             _lblCarMeta.Appearance.Font = new Font("Segoe UI", 10f);
             _lblCarMeta.Appearance.ForeColor = Color.FromArgb(196, 204, 222);
             _lblCarMeta.Appearance.BackColor = Color.Transparent;
 
-            _lblCarPrice = new LabelControl { Location = new Point(30, 140), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(280, 40) };
-            _lblCarPrice.Appearance.Font = new Font("Bahnschrift SemiBold", 24f, FontStyle.Bold);
+            _lblCarPrice = new LabelControl { Location = new Point(30, 138), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 360 };
+            _lblCarPrice.Appearance.Font = new Font("Bahnschrift SemiBold", 22f, FontStyle.Bold);
             _lblCarPrice.Appearance.BackColor = Color.Transparent;
 
-            _lblShowroomSub = new LabelControl { Location = new Point(30, 190), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(520, 22) };
+            _lblShowroomSub = new LabelControl { Location = new Point(30, 194), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 520 };
             _lblShowroomSub.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Italic);
             _lblShowroomSub.Appearance.ForeColor = Color.FromArgb(152, 162, 182);
             _lblShowroomSub.Appearance.BackColor = Color.Transparent;
 
-            _btnPrevSlide = new SimpleButton { Location = new Point(30, 228), Size = new Size(42, 34), Text = "◀" };
-            _btnNextSlide = new SimpleButton { Location = new Point(80, 228), Size = new Size(42, 34), Text = "▶" };
+            _btnPrevSlide = new SimpleButton { Location = new Point(30, 234), Size = new Size(42, 34), Text = "◀" };
+            _btnNextSlide = new SimpleButton { Location = new Point(80, 234), Size = new Size(42, 34), Text = "▶" };
             _btnPrevSlide.Click += (_, _) => AdvanceSlide(-1);
             _btnNextSlide.Click += (_, _) => AdvanceSlide(+1);
 
@@ -168,7 +173,6 @@ namespace RentACar.UI.Controls
             Controls.Add(_kpiRow);
             Controls.Add(_heroPanel);
 
-            // Subtle racing crimson light sweep on hero banner
             _shimmerTimer = new System.Windows.Forms.Timer { Interval = 24 };
             _shimmerTimer.Tick += (_, _) =>
             {
@@ -179,8 +183,7 @@ namespace RentACar.UI.Controls
             };
             _shimmerTimer.Start();
 
-            // Auto-rotating showroom carousel every 3.8s
-            _carouselTimer = new System.Windows.Forms.Timer { Interval = 3800 };
+            _carouselTimer = new System.Windows.Forms.Timer { Interval = 4200 };
             _carouselTimer.Tick += (_, _) =>
             {
                 if (Visible && IsHandleCreated) AdvanceSlide(+1);
@@ -201,7 +204,7 @@ namespace RentACar.UI.Controls
             _slideIndex = (_slideIndex + delta + _slides.Length) % _slides.Length;
             UpdateSlideTexts();
             _fadeAlpha = 0f;
-            MotionHelper.Animate(_showroomCard, 360, p =>
+            MotionHelper.Animate(_showroomCard, 420, p =>
             {
                 _fadeAlpha = p;
                 _showroomCard.Invalidate();
@@ -222,8 +225,7 @@ namespace RentACar.UI.Controls
             if (rect.Width <= 0 || rect.Height <= 0) return;
 
             var pal = DriveNovaTheme.Palette;
-            var img = DriveNovaTheme.LoadAssetImage("hero_dashboard_carbon.jpg")
-                      ?? DriveNovaTheme.LoadAssetImage("hero_dashboard.jpg");
+            var img = DriveNovaTheme.LoadAssetImage("hero_dashboard_carbon.jpg");
             if (img != null)
             {
                 e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -234,8 +236,8 @@ namespace RentACar.UI.Controls
 
                 using var scrim = new LinearGradientBrush(
                     rect,
-                    Color.FromArgb(238, pal.PrimaryDeep),
-                    Color.FromArgb(65, pal.Primary),
+                    Color.FromArgb(235, 11, 12, 16),
+                    Color.FromArgb(40, 11, 12, 16),
                     0f);
                 e.Graphics.FillRectangle(scrim, rect);
             }
@@ -244,7 +246,6 @@ namespace RentACar.UI.Controls
                 DriveNovaTheme.PaintCarbonSurface(e.Graphics, rect);
             }
 
-            // Animated crimson light sweep across top edge
             using var sweep = new LinearGradientBrush(
                 new RectangleF(_shimmerX, 0, 180, 4),
                 Color.Transparent,
@@ -262,9 +263,8 @@ namespace RentACar.UI.Controls
             var pal = DriveNovaTheme.Palette;
             DriveNovaTheme.PaintCarbonSurface(e.Graphics, rect, addCrimsonEdgeGlow: true);
 
-            // Right half showroom car photo with smooth crossfade
             int imgBoxW = Math.Min(540, rect.Width / 2);
-            int imgBoxH = Math.Max(140, rect.Height - 28);
+            int imgBoxH = Math.Max(150, rect.Height - 28);
             var imgRect = new Rectangle(rect.Width - imgBoxW - 22, (rect.Height - imgBoxH) / 2, imgBoxW, imgBoxH);
 
             if (_fadeAlpha < 1f)
@@ -275,9 +275,8 @@ namespace RentACar.UI.Controls
             var curImg = DriveNovaTheme.LoadAssetImage(_slides[_slideIndex].ModelFile);
             if (curImg != null) DrawAlphaImage(e.Graphics, curImg, imgRect, _fadeAlpha);
 
-            // Slide indicator dots
             int dotX = 138;
-            int dotY = 241;
+            int dotY = 247;
             for (int i = 0; i < _slides.Length; i++)
             {
                 bool active = i == _slideIndex;
@@ -381,7 +380,7 @@ namespace RentACar.UI.Controls
             base.Dispose(disposing);
         }
 
-        private sealed class KpiCard : Panel
+        private sealed class KpiCard : BufferedPanel
         {
             private readonly Func<Color> _accentSelector;
             private readonly LabelControl _lblTitle;
@@ -393,26 +392,29 @@ namespace RentACar.UI.Controls
                 _accentSelector = accentSelector;
                 Dock = DockStyle.Fill;
                 Margin = new Padding(0, 0, 12, 0);
-                DoubleBuffered = true;
+                Padding = new Padding(16, 16, 16, 16);
 
                 _lblTitle = new LabelControl
                 {
-                    Location = new Point(18, 20),
-                    AutoSizeMode = LabelAutoSizeMode.None,
-                    Size = new Size(170, 22)
+                    Dock = DockStyle.Top,
+                    AutoSizeMode = LabelAutoSizeMode.Vertical
                 };
                 _lblTitle.Appearance.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+                _lblTitle.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
                 _lblValue = new LabelControl
                 {
                     Text = "0",
-                    Location = new Point(18, 52),
+                    Dock = DockStyle.Fill,
                     AutoSizeMode = LabelAutoSizeMode.None,
-                    Size = new Size(170, 48)
+                    Padding = new Padding(0, 6, 0, 8)
                 };
-                _lblValue.Appearance.Font = new Font("Bahnschrift SemiBold", 24f, FontStyle.Bold);
+                _lblValue.Appearance.Font = new Font("Bahnschrift SemiBold", 20f, FontStyle.Bold);
+                _lblValue.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+                _lblValue.Appearance.TextOptions.Trimming = Trimming.None;
 
-                Controls.AddRange(new Control[] { _lblTitle, _lblValue });
+                Controls.Add(_lblValue);
+                Controls.Add(_lblTitle);
                 Paint += OnPaintCard;
                 Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(this, 12);
                 ApplyTheme();
@@ -433,7 +435,6 @@ namespace RentACar.UI.Controls
                 using var borderPen = new Pen(DriveNovaTheme.BorderColor, 1f);
                 e.Graphics.DrawRectangle(borderPen, 0, 0, Width - 1, Height - 1);
 
-                // Bottom animated crimson/status bar
                 int trackY = Height - 8;
                 using var trackBrush = new SolidBrush(Color.FromArgb(35, acc));
                 e.Graphics.FillRectangle(trackBrush, 16, trackY, Width - 32, 4);

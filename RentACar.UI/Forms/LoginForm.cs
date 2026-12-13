@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using RentACar.Business.Services;
@@ -11,7 +12,7 @@ namespace RentACar.UI.Forms
     public class LoginForm : XtraForm, ILocalizable
     {
         private readonly IAuthService _authService;
-        private readonly Panel _heroPanel;
+        private readonly BufferedPanel _heroPanel;
         private readonly LabelControl _lblBrand;
         private readonly LabelControl _lblHeadline;
         private readonly LabelControl _lblSubtitle;
@@ -35,110 +36,110 @@ namespace RentACar.UI.Forms
 
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
-            Size = new Size(900, 540);
+            Size = new Size(940, 560);
             BackColor = DriveNovaTheme.SurfaceColor;
             DoubleBuffered = true;
 
-            _heroPanel = new Panel
+            _heroPanel = new BufferedPanel
             {
                 Dock = DockStyle.Left,
-                Width = 460
+                Width = 480
             };
             _heroPanel.Paint += PaintHeroPanel;
 
             _lblBrand = new LabelControl
             {
                 Text = "DRIVENOVA",
-                Location = new Point(38, 36),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(370, 42)
+                Location = new Point(38, 34),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 400
             };
-            _lblBrand.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
+            _lblBrand.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 22f, FontStyle.Bold);
             _lblBrand.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;
             _lblBrand.Appearance.BackColor = Color.Transparent;
 
             _lblHeadline = new LabelControl
             {
-                Location = new Point(38, 98),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(380, 128)
+                Location = new Point(38, 86),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 404
             };
-            _lblHeadline.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 28f, FontStyle.Bold);
+            _lblHeadline.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 26f, FontStyle.Bold);
             _lblHeadline.Appearance.ForeColor = Color.White;
             _lblHeadline.Appearance.BackColor = Color.Transparent;
-            _lblHeadline.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            _lblHeadline.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+            _lblHeadline.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
             _lblSubtitle = new LabelControl
             {
-                Location = new Point(38, 222),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(370, 50)
+                Location = new Point(38, 194),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 400
             };
             _lblSubtitle.Appearance.Font = new Font("Segoe UI", 9.5f);
             _lblSubtitle.Appearance.ForeColor = Color.FromArgb(212, 218, 232);
             _lblSubtitle.Appearance.BackColor = Color.Transparent;
-            _lblSubtitle.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            _lblSubtitle.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+            _lblSubtitle.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
             _heroPanel.Controls.AddRange(new Control[] { _lblBrand, _lblHeadline, _lblSubtitle });
 
             _btnLang = new SimpleButton
             {
-                Location = new Point(734, 18),
-                Size = new Size(92, 30),
-                Text = "TR / EN"
+                Location = new Point(764, 18),
+                Size = new Size(94, 32),
+                Text = "Türkçe"
             };
-            DriveNovaTheme.StyleSecondaryButton(_btnLang);
-            DriveNovaTheme.ApplyRoundedRegion(_btnLang, 15);
+            StyleFlatTopButton(_btnLang);
             _btnLang.Click += (_, _) => LanguageManager.Instance.ToggleLanguage();
 
             _btnClose = new SimpleButton
             {
-                Location = new Point(838, 18),
-                Size = new Size(38, 30),
-                Text = "X"
+                Location = new Point(868, 18),
+                Size = new Size(38, 32),
+                Text = "✕"
             };
-            DriveNovaTheme.StyleSecondaryButton(_btnClose);
-            DriveNovaTheme.ApplyRoundedRegion(_btnClose, 15);
+            StyleFlatTopButton(_btnClose);
             _btnClose.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
 
             _lblWelcome = new LabelControl
             {
-                Location = new Point(510, 92),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(340, 38)
+                Location = new Point(530, 88),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 360
             };
             _lblWelcome.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
             _lblWelcome.Appearance.ForeColor = DriveNovaTheme.TextColor;
 
             _lblWelcomeSub = new LabelControl
             {
-                Location = new Point(510, 132),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(340, 22)
+                Location = new Point(530, 134),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 360
             };
             _lblWelcomeSub.Appearance.Font = new Font("Segoe UI", 9.5f);
             _lblWelcomeSub.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
 
-            _lblUser = new LabelControl { Location = new Point(510, 180) };
+            _lblUser = new LabelControl { Location = new Point(530, 184) };
             _lblUser.Appearance.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _lblUser.Appearance.ForeColor = DriveNovaTheme.TextColor;
 
             _txtUsername = new TextEdit
             {
-                Location = new Point(510, 204),
-                Size = new Size(340, 40),
+                Location = new Point(530, 210),
+                Size = new Size(358, 40),
                 EditValue = "admin"
             };
             _txtUsername.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
 
-            _lblPass = new LabelControl { Location = new Point(510, 260) };
+            _lblPass = new LabelControl { Location = new Point(530, 268) };
             _lblPass.Appearance.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _lblPass.Appearance.ForeColor = DriveNovaTheme.TextColor;
 
             _txtPassword = new ButtonEdit
             {
-                Location = new Point(510, 284),
-                Size = new Size(340, 40),
+                Location = new Point(530, 294),
+                Size = new Size(358, 40),
                 EditValue = "admin123"
             };
             _txtPassword.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
@@ -153,19 +154,19 @@ namespace RentACar.UI.Forms
 
             _lblError = new LabelControl
             {
-                Location = new Point(510, 336),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(340, 36),
+                Location = new Point(530, 346),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 358,
                 Visible = false
             };
             _lblError.Appearance.ForeColor = DriveNovaTheme.StatusOverdue;
             _lblError.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-            _lblError.Appearance.TextOptions.WordWrap = DevExpress.Utils.WordWrap.Wrap;
+            _lblError.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
             _btnSignIn = new SimpleButton
             {
-                Location = new Point(510, 386),
-                Size = new Size(340, 46)
+                Location = new Point(530, 398),
+                Size = new Size(358, 46)
             };
             DriveNovaTheme.StyleGoldPrimaryButton(_btnSignIn);
             DriveNovaTheme.ApplyRoundedRegion(_btnSignIn, 23);
@@ -182,21 +183,38 @@ namespace RentACar.UI.Forms
 
             Paint += (_, e) =>
             {
-                using var pen = new Pen(Color.FromArgb(95, DriveNovaTheme.Palette.Primary), 1f);
+                using var pen = new Pen(Color.FromArgb(110, DriveNovaTheme.Palette.Primary), 1f);
                 e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
             };
 
             LanguageManager.Instance.LanguageChanged += OnLanguageChanged;
             ApplyLanguage();
-            MotionHelper.FadeIn(this, 260);
+            MotionHelper.FadeIn(this, 240);
+        }
+
+        private static void StyleFlatTopButton(SimpleButton btn)
+        {
+            btn.LookAndFeel.UseDefaultLookAndFeel = false;
+            btn.LookAndFeel.Style = DevExpress.LookAndFeel.LookAndFeelStyle.Flat;
+            btn.ButtonStyle = BorderStyles.NoBorder;
+            btn.Appearance.BackColor = Color.FromArgb(30, 33, 44);
+            btn.Appearance.ForeColor = Color.FromArgb(236, 240, 248);
+            btn.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            btn.Appearance.Options.UseBackColor = true;
+            btn.Appearance.Options.UseForeColor = true;
+            btn.Appearance.Options.UseFont = true;
+            btn.AppearanceHovered.BackColor = DriveNovaTheme.Palette.Primary;
+            btn.AppearanceHovered.ForeColor = Color.White;
+            btn.AppearanceHovered.Options.UseBackColor = true;
+            btn.AppearanceHovered.Options.UseForeColor = true;
+            DriveNovaTheme.ApplyRoundedRegion(btn, 8);
         }
 
         private void PaintHeroPanel(object? sender, PaintEventArgs e)
         {
             var rect = _heroPanel.ClientRectangle;
             var pal = DriveNovaTheme.Palette;
-            var img = DriveNovaTheme.LoadAssetImage("hero_login_carbon.jpg")
-                      ?? DriveNovaTheme.LoadAssetImage("hero_login.jpg");
+            var img = DriveNovaTheme.LoadAssetImage("hero_login_carbon.jpg");
 
             if (img != null)
             {
@@ -208,8 +226,8 @@ namespace RentACar.UI.Forms
 
                 using var scrim = new LinearGradientBrush(
                     rect,
-                    Color.FromArgb(225, pal.PrimaryDeep),
-                    Color.FromArgb(35, pal.Primary),
+                    Color.FromArgb(215, 11, 12, 16),
+                    Color.FromArgb(25, 11, 12, 16),
                     90f);
                 e.Graphics.FillRectangle(scrim, rect);
             }
@@ -218,7 +236,6 @@ namespace RentACar.UI.Forms
                 DriveNovaTheme.PaintCarbonSurface(e.Graphics, rect);
             }
 
-            // Crimson racing vertical accent bar on the seam
             using var seam = new SolidBrush(pal.Primary);
             e.Graphics.FillRectangle(seam, rect.Width - 3, 0, 3, rect.Height);
         }

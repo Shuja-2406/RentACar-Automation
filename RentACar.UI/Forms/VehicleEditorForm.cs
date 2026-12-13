@@ -77,11 +77,9 @@ namespace RentACar.UI.Forms
             };
             _picCar.Properties.SizeMode = PictureSizeMode.Zoom;
             _picCar.Properties.ShowMenu = false;
-            if (_imageBytes != null && _imageBytes.Length > 0)
-            {
-                using var ms = new MemoryStream(_imageBytes);
-                _picCar.Image = Image.FromStream(ms);
-            }
+            _picCar.Properties.Appearance.BackColor = Color.FromArgb(18, 20, 26);
+            _picCar.Properties.Appearance.Options.UseBackColor = true;
+            _picCar.Image = VehicleImageResolver.Resolve(_vehicle);
 
             var btnBrowse = new SimpleButton
             {
@@ -170,6 +168,14 @@ namespace RentACar.UI.Forms
             AddNotBlankRule(_lueBranch);
 
             _lueBrand.EditValueChanged += (_, _) => FilterModelsByBrand();
+            _lueModel.EditValueChanged += (_, _) =>
+            {
+                if (_imageBytes == null && _lueModel.GetSelectedDataRow() is CarModel cm)
+                {
+                    var preview = new Vehicle { CarModel = cm };
+                    _picCar.Image = VehicleImageResolver.Resolve(preview);
+                }
+            };
             _lueCategory.EditValueChanged += (_, _) =>
             {
                 if (_isNew && _lueCategory.GetSelectedDataRow() is Category cat)

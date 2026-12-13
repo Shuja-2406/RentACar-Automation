@@ -1,5 +1,6 @@
+using DevExpress.Utils;
 using DevExpress.Utils.Animation;
-using DevExpress.XtraBars;
+using DevExpress.Utils.Menu;
 using DevExpress.XtraBars.Alerter;
 using DevExpress.XtraBars.FluentDesignSystem;
 using DevExpress.XtraBars.Navigation;
@@ -19,7 +20,7 @@ namespace RentACar.UI.Forms
         private readonly User _currentUser;
 
         private readonly AccordionControl _accordion;
-        private readonly Panel _brandHeader;
+        private readonly BufferedPanel _brandHeader;
         private readonly LabelControl _lblBrandTitle;
         private readonly LabelControl _lblBrandSub;
 
@@ -40,73 +41,27 @@ namespace RentACar.UI.Forms
         private readonly AccordionControlElement _navLookups;
         private readonly AccordionControlElement _navUsers;
 
-        private readonly FluentDesignFormControl _topBar;
-        private readonly BarButtonItem _btnLanguage;
-        private readonly BarSubItem _menuTheme;
-        private readonly BarCheckItem _chkDark;
-        private readonly List<(BarCheckItem Item, ThemePreset Preset, string ResKey)> _presetItems = new();
-        private readonly BarStaticItem _lblUserBadge;
+        // Always-visible sleek Top Command Bar
+        private readonly BufferedPanel _commandBar;
+        private readonly LabelControl _lblActiveSection;
+        private readonly DropDownButton _btnThemeMenu;
+        private readonly SimpleButton _btnLangToggle;
+        private readonly LabelControl _lblUserPill;
 
         private readonly NavigationFrame _navFrame;
         private readonly AlertControl _alertControl;
         private readonly Dictionary<string, NavigationPage> _pages = new();
+        private string _activeKey = "dashboard";
 
         public MainForm(AppServices services, User currentUser)
         {
             _services = services;
             _currentUser = currentUser;
 
-            Size = new Size(1400, 860);
+            Size = new Size(1420, 860);
             MinimumSize = new Size(1120, 700);
             StartPosition = FormStartPosition.CenterScreen;
             EnableAcrylicAccent = true;
-
-            _topBar = new FluentDesignFormControl { Dock = DockStyle.Top };
-            _btnLanguage = new BarButtonItem();
-            _menuTheme = new BarSubItem();
-            _chkDark = new BarCheckItem { Checked = DriveNovaTheme.IsDark };
-            _lblUserBadge = new BarStaticItem
-            {
-                Caption = $"{_currentUser.FullName} ({_currentUser.Role})"
-            };
-
-            _btnLanguage.ItemClick += (_, _) => LanguageManager.Instance.ToggleLanguage();
-            _chkDark.CheckedChanged += (_, _) =>
-            {
-                if (_chkDark.Checked != DriveNovaTheme.IsDark)
-                    DriveNovaTheme.ToggleDark();
-            };
-
-            var barManager = new BarManager { Form = this };
-            barManager.Items.AddRange(new BarItem[] { _btnLanguage, _menuTheme, _chkDark, _lblUserBadge });
-
-            foreach (ThemePreset preset in Enum.GetValues<ThemePreset>())
-            {
-                var p = preset;
-                var resKey = p switch
-                {
-                    ThemePreset.CarbonRoyalRed => "Theme_CarbonRed",
-                    ThemePreset.RoyalPurpleGold => "Theme_Royal",
-                    ThemePreset.MidnightBlueAmber => "Theme_Midnight",
-                    ThemePreset.EmeraldYellow => "Theme_Emerald",
-                    _ => "Theme_CarbonRed"
-                };
-                var item = new BarCheckItem { Checked = DriveNovaTheme.CurrentPreset == p };
-                item.ItemClick += (_, _) =>
-                {
-                    DriveNovaTheme.SetPreset(p);
-                    SyncThemeChecks();
-                };
-                barManager.Items.Add(item);
-                _menuTheme.AddItem(item);
-                _presetItems.Add((item, p, resKey));
-            }
-            _menuTheme.AddItem(_chkDark).BeginGroup = true;
-
-            _topBar.Manager = barManager;
-            _topBar.Items.Add(_lblUserBadge);
-            _topBar.Items.Add(_btnLanguage);
-            _topBar.Items.Add(_menuTheme);
 
             _accordion = new AccordionControl
             {
@@ -117,14 +72,14 @@ namespace RentACar.UI.Forms
                 ScrollBarMode = ScrollBarMode.Auto
             };
 
-            _brandHeader = new Panel { Dock = DockStyle.Top, Height = 72, Padding = new Padding(18, 12, 12, 8) };
+            _brandHeader = new BufferedPanel { Dock = DockStyle.Top, Height = 74 };
             _brandHeader.Paint += (_, e) => DriveNovaTheme.PaintCarbonSurface(e.Graphics, _brandHeader.ClientRectangle, addCrimsonEdgeGlow: true);
 
-            _lblBrandTitle = new LabelControl { Text = "DRIVENOVA", Location = new Point(18, 12), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 30) };
-            _lblBrandTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 21f, FontStyle.Bold);
+            _lblBrandTitle = new LabelControl { Text = "DRIVENOVA", Location = new Point(18, 12), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 210 };
+            _lblBrandTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 20f, FontStyle.Bold);
             _lblBrandTitle.Appearance.BackColor = Color.Transparent;
 
-            _lblBrandSub = new LabelControl { Text = "CARBON · ROYAL EDITION", Location = new Point(20, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 16) };
+            _lblBrandSub = new LabelControl { Text = "CARBON · ROYAL EDITION", Location = new Point(20, 46), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 210 };
             _lblBrandSub.Appearance.Font = new Font("Segoe UI", 7.5f, FontStyle.Bold);
             _lblBrandSub.Appearance.BackColor = Color.Transparent;
             _brandHeader.Controls.AddRange(new Control[] { _lblBrandTitle, _lblBrandSub });
@@ -133,15 +88,16 @@ namespace RentACar.UI.Forms
             _grpManagement = new AccordionControlElement { Style = ElementStyle.Group, Expanded = true };
             _grpInsights = new AccordionControlElement { Style = ElementStyle.Group, Expanded = true };
 
+            // All verified DevExpress 26.1 SVG icons
             _navDashboard = MakeNavItem("dashboard", "svgimages/business%20objects/bo_dashboard.svg");
-            _navNewRental = MakeNavItem("new_rental", "svgimages/icon builder/actions_add.svg");
-            _navReturns = MakeNavItem("returns", "svgimages/icon builder/actions_refresh.svg");
+            _navNewRental = MakeNavItem("new_rental", "svgimages/dashboards/addcalculatedfield.svg");
+            _navReturns = MakeNavItem("returns", "svgimages/dashboards/automaticupdates.svg");
             _navReservations = MakeNavItem("reservations", "svgimages/scheduling/calendar.svg");
 
             _navFleet = MakeNavItem("fleet", "svgimages/dashboards/cards.svg");
             _navCustomers = MakeNavItem("customers", "svgimages/business%20objects/bo_customer.svg");
-            _navMaintenance = MakeNavItem("maintenance", "svgimages/icon builder/actions_settings.svg");
-            _navLookups = MakeNavItem("lookups", "svgimages/dashboards/grid.svg");
+            _navMaintenance = MakeNavItem("maintenance", "svgimages/dashboards/changechartseriestype.svg");
+            _navLookups = MakeNavItem("lookups", "svgimages/dashboards/autofittogrid.svg");
             _navUsers = MakeNavItem("users", "svgimages/business%20objects/bo_user.svg");
             _navUsers.Visible = _currentUser.Role == UserRole.Admin;
 
@@ -155,22 +111,80 @@ namespace RentACar.UI.Forms
 
             _accordion.Elements.AddRange(new[] { _grpOperations, _grpManagement, _grpInsights });
 
+            // Always-visible sleek top command bar
+            _commandBar = new BufferedPanel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(24, 9, 24, 9) };
+            _commandBar.Paint += (_, e) =>
+            {
+                using var bg = new SolidBrush(DriveNovaTheme.SurfaceColor);
+                e.Graphics.FillRectangle(bg, _commandBar.ClientRectangle);
+                using var border = new Pen(DriveNovaTheme.BorderColor, 1f);
+                e.Graphics.DrawLine(border, 0, _commandBar.Height - 1, _commandBar.Width, _commandBar.Height - 1);
+            };
+
+            _lblActiveSection = new LabelControl
+            {
+                Dock = DockStyle.Left,
+                AutoSizeMode = LabelAutoSizeMode.Horizontal,
+                Padding = new Padding(0, 5, 0, 0)
+            };
+            _lblActiveSection.Appearance.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+            _lblActiveSection.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
+
+            var rightBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                WrapContents = false,
+                FlowDirection = FlowDirection.RightToLeft,
+                BackColor = Color.Transparent
+            };
+
+            _lblUserPill = new LabelControl
+            {
+                AutoSizeMode = LabelAutoSizeMode.Horizontal,
+                Padding = new Padding(12, 7, 12, 7),
+                Margin = new Padding(8, 0, 0, 0),
+                Text = $"{_currentUser.FullName} · {_currentUser.Role}"
+            };
+            _lblUserPill.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+
+            _btnThemeMenu = new DropDownButton
+            {
+                Size = new Size(124, 32),
+                Margin = new Padding(8, 0, 0, 0),
+                DropDownArrowStyle = DropDownArrowStyle.Show
+            };
+            _btnThemeMenu.DropDownControl = BuildThemeMenu();
+
+            _btnLangToggle = new SimpleButton
+            {
+                Size = new Size(96, 32),
+                Margin = new Padding(8, 0, 0, 0)
+            };
+            _btnLangToggle.Click += (_, _) => LanguageManager.Instance.ToggleLanguage();
+
+            rightBar.Controls.Add(_lblUserPill);
+            rightBar.Controls.Add(_btnThemeMenu);
+            rightBar.Controls.Add(_btnLangToggle);
+
+            _commandBar.Controls.Add(rightBar);
+            _commandBar.Controls.Add(_lblActiveSection);
+
             _navFrame = new NavigationFrame
             {
                 Dock = DockStyle.Fill,
-                AllowTransitionAnimation = DevExpress.Utils.DefaultBoolean.True,
+                AllowTransitionAnimation = DefaultBoolean.True,
                 TransitionType = Transitions.SlideFade
             };
 
             var container = new FluentDesignFormContainer { Dock = DockStyle.Fill };
             container.Controls.Add(_navFrame);
+            container.Controls.Add(_commandBar);
 
             Controls.Add(container);
             Controls.Add(_accordion);
             _accordion.Controls.Add(_brandHeader);
-            Controls.Add(_topBar);
             NavigationControl = _accordion;
-            FluentDesignFormControl = _topBar;
 
             _alertControl = new AlertControl { AutoFormDelay = 5500 };
 
@@ -181,9 +195,49 @@ namespace RentACar.UI.Forms
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
             ApplyShellTheme();
             ApplyLanguage();
-            MotionHelper.FadeIn(this, 260);
+            MotionHelper.FadeIn(this, 240);
 
             Shown += async (_, _) => await ShowStartupAlertsAsync();
+        }
+
+        private DXPopupMenu BuildThemeMenu()
+        {
+            var lm = LanguageManager.Instance;
+            var menu = new DXPopupMenu();
+            foreach (ThemePreset preset in Enum.GetValues<ThemePreset>())
+            {
+                var p = preset;
+                var key = p switch
+                {
+                    ThemePreset.CarbonRoyalRed => "Theme_CarbonRed",
+                    ThemePreset.RoyalPurpleGold => "Theme_Royal",
+                    ThemePreset.MidnightBlueAmber => "Theme_Midnight",
+                    ThemePreset.EmeraldYellow => "Theme_Emerald",
+                    _ => "Theme_CarbonRed"
+                };
+                var item = new DXMenuCheckItem(lm.Get(key), DriveNovaTheme.CurrentPreset == p)
+                {
+                    Tag = p
+                };
+                item.Click += (_, _) =>
+                {
+                    DriveNovaTheme.SetPreset(p);
+                    _btnThemeMenu.DropDownControl = BuildThemeMenu();
+                };
+                menu.Items.Add(item);
+            }
+
+            var darkItem = new DXMenuCheckItem(lm.Get("Theme_DarkMode"), DriveNovaTheme.IsDark)
+            {
+                BeginGroup = true
+            };
+            darkItem.Click += (_, _) =>
+            {
+                DriveNovaTheme.ToggleDark();
+                _btnThemeMenu.DropDownControl = BuildThemeMenu();
+            };
+            menu.Items.Add(darkItem);
+            return menu;
         }
 
         private AccordionControlElement MakeNavItem(string key, string svgUri)
@@ -237,18 +291,19 @@ namespace RentACar.UI.Forms
                 Tag = resourceKey,
                 Text = LanguageManager.Instance.Get(resourceKey),
                 Location = new Point(32, 28),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(700, 44)
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 700
             };
             lbl.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
+            lbl.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
             var sub = new LabelControl
             {
                 Tag = "Page_Soon_Sub",
                 Text = LanguageManager.Instance.Get("Page_Soon_Sub"),
-                Location = new Point(34, 74),
-                AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(700, 24)
+                Location = new Point(34, 78),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 700
             };
             sub.Appearance.Font = new Font("Segoe UI", 10f);
             sub.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
@@ -261,9 +316,14 @@ namespace RentACar.UI.Forms
         {
             if (_pages.TryGetValue(key, out var page))
             {
+                _activeKey = key;
                 _navFrame.SelectedPage = page;
                 var el = FindElementByTag(key);
-                if (el != null) _accordion.SelectedElement = el;
+                if (el != null)
+                {
+                    _accordion.SelectedElement = el;
+                    _lblActiveSection.Text = el.Text;
+                }
             }
         }
 
@@ -275,26 +335,23 @@ namespace RentACar.UI.Forms
             return null;
         }
 
-        private void OnThemeChanged(object? sender, EventArgs e)
-        {
-            ApplyShellTheme();
-            SyncThemeChecks();
-        }
-
-        private void SyncThemeChecks()
-        {
-            foreach (var (item, preset, _) in _presetItems)
-                item.Checked = preset == DriveNovaTheme.CurrentPreset;
-            _chkDark.Checked = DriveNovaTheme.IsDark;
-        }
+        private void OnThemeChanged(object? sender, EventArgs e) => ApplyShellTheme();
 
         private void ApplyShellTheme()
         {
             var pal = DriveNovaTheme.Palette;
 
             _brandHeader.Invalidate();
+            _commandBar.Invalidate();
             _lblBrandTitle.Appearance.ForeColor = Color.White;
             _lblBrandSub.Appearance.ForeColor = pal.PrimaryHover;
+            _lblActiveSection.Appearance.ForeColor = DriveNovaTheme.TextColor;
+            _lblUserPill.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
+
+            DriveNovaTheme.StyleSecondaryButton(_btnLangToggle);
+            DriveNovaTheme.StyleSecondaryButton(_btnThemeMenu);
+            DriveNovaTheme.ApplyRoundedRegion(_btnLangToggle, 8);
+            DriveNovaTheme.ApplyRoundedRegion(_btnThemeMenu, 8);
 
             _accordion.Appearance.AccordionControl.BackColor = pal.PrimaryDeep;
             _accordion.Appearance.AccordionControl.Options.UseBackColor = true;
@@ -345,11 +402,12 @@ namespace RentACar.UI.Forms
             _navLookups.Text = lm.Get("Menu_Lookups");
             _navUsers.Text = lm.Get("Menu_Users");
 
-            _btnLanguage.Caption = lm.IsTurkish ? "English" : "Türkçe";
-            _menuTheme.Caption = lm.Get("Btn_Theme");
-            _chkDark.Caption = lm.Get("Theme_DarkMode");
-            foreach (var (item, _, resKey) in _presetItems)
-                item.Caption = lm.Get(resKey);
+            _btnLangToggle.Text = lm.IsTurkish ? "English" : "Türkçe";
+            _btnThemeMenu.Text = lm.Get("Btn_Theme");
+            _btnThemeMenu.DropDownControl = BuildThemeMenu();
+
+            var activeEl = FindElementByTag(_activeKey);
+            if (activeEl != null) _lblActiveSection.Text = activeEl.Text;
 
             foreach (var page in _pages.Values)
             {
@@ -382,7 +440,7 @@ namespace RentACar.UI.Forms
             }
             catch
             {
-                // Ignore background alert error on startup
+                // Ignore startup alert error
             }
         }
 
