@@ -4,57 +4,208 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <data name="AppTitle" xml:space="preserve"><value>DriveNova — Arac Kiralama Otomasyonu</value></data>
-  <data name="Splash_Loading" xml:space="preserve"><value>Filo, fiyatlandirma motoru ve veritabani yukleniyor...</value></data>
-  <data name="Login_Headline" xml:space="preserve"><value>MUKEMMEL YOLCULUGUN BASLASIN</value></data>
-  <data name="Login_Subtitle" xml:space="preserve"><value>Filo, rezervasyon, kiralama ve yapay zeka yonetimi icin giris yapin</value></data>
-  <data name="Login_Username" xml:space="preserve"><value>Kullanici Adi</value></data>
-  <data name="Login_Password" xml:space="preserve"><value>Sifre</value></data>
-  <data name="Login_SignIn" xml:space="preserve"><value>GIRIS YAP</value></data>
-  <data name="Login_InvalidCredentials" xml:space="preserve"><value>Kullanici adi veya sifre hatali.</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>DriveNova — Araç Kiralama Otomasyonu</value></data>
+  <data name="Splash_Loading" xml:space="preserve"><value>Filo, fiyatlandırma motoru ve veritabanı yükleniyor...</value></data>
+  <data name="Login_Headline" xml:space="preserve"><value>MÜKEMMEL YOLCULUĞUN BAŞLASIN</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Filo, rezervasyon, kiralama ve yapay zekâ yönetimi için giriş yapın</value></data>
+  <data name="Login_Username" xml:space="preserve"><value>Kullanıcı Adı</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Şifre</value></data>
+  <data name="Login_SignIn" xml:space="preserve"><value>GİRİŞ YAP</value></data>
+  <data name="Login_Welcome" xml:space="preserve"><value>Hoş geldiniz</value></data>
+  <data name="Login_WelcomeSub" xml:space="preserve"><value>Devam etmek için hesap bilgilerinizi girin</value></data>
+  <data name="Login_InvalidCredentials" xml:space="preserve"><value>Kullanıcı adı veya şifre hatalı.</value></data>
   <data name="Menu_Dashboard" xml:space="preserve"><value>Kontrol Paneli</value></data>
-  <data name="Menu_Fleet" xml:space="preserve"><value>Filo ve Araclar</value></data>
-  <data name="Menu_Customers" xml:space="preserve"><value>Musteriler</value></data>
+  <data name="Menu_Fleet" xml:space="preserve"><value>Filo ve Araçlar</value></data>
+  <data name="Menu_Customers" xml:space="preserve"><value>Müşteriler</value></data>
   <data name="Menu_Reservations" xml:space="preserve"><value>Rezervasyonlar</value></data>
   <data name="Menu_NewRental" xml:space="preserve"><value>Yeni Kiralama</value></data>
-  <data name="Menu_Returns" xml:space="preserve"><value>Arac Iade</value></data>
-  <data name="Menu_Payments" xml:space="preserve"><value>Odemeler</value></data>
-  <data name="Menu_Maintenance" xml:space="preserve"><value>Bakim</value></data>
+  <data name="Menu_Returns" xml:space="preserve"><value>Araç İade</value></data>
+  <data name="Menu_Payments" xml:space="preserve"><value>Ödemeler</value></data>
+  <data name="Menu_Maintenance" xml:space="preserve"><value>Bakım</value></data>
   <data name="Menu_Reports" xml:space="preserve"><value>Raporlar</value></data>
-  <data name="Menu_AiAssistant" xml:space="preserve"><value>Yapay Zeka Asistani</value></data>
-  <data name="Menu_Lookups" xml:space="preserve"><value>Tanimlamalar</value></data>
-  <data name="Menu_Users" xml:space="preserve"><value>Kullanicilar</value></data>
-  <data name="Menu_Logout" xml:space="preserve"><value>Cikis Yap</value></data>
-  <data name="Dash_Welcome" xml:space="preserve"><value>Tekrar hos geldiniz, {0}</value></data>
+  <data name="Menu_AiAssistant" xml:space="preserve"><value>Yapay Zekâ Asistanı</value></data>
+  <data name="Menu_Lookups" xml:space="preserve"><value>Tanımlamalar</value></data>
+  <data name="Menu_Users" xml:space="preserve"><value>Kullanıcılar</value></data>
+  <data name="Menu_Logout" xml:space="preserve"><value>Çıkış Yap</value></data>
+  <data name="Menu_GroupOperations" xml:space="preserve"><value>OPERASYON</value></data>
+  <data name="Menu_GroupManagement" xml:space="preserve"><value>YÖNETİM</value></data>
+  <data name="Menu_GroupInsights" xml:space="preserve"><value>ANALİZ &amp; RAPOR</value></data>
+  <data name="Page_Dashboard_Sub" xml:space="preserve"><value>Filo, aktif kiralamalar ve aylık gelire canlı bakış</value></data>
+  <data name="Page_Fleet_Sub" xml:space="preserve"><value>Filodaki tüm araçları inceleyin, filtreleyin ve yönetin</value></data>
+  <data name="Page_Customers_Sub" xml:space="preserve"><value>Bireysel ve kurumsal müşteriler ile kiralama geçmişleri</value></data>
+  <data name="Page_Lookups_Sub" xml:space="preserve"><value>Markalar, modeller, kategoriler, şubeler ve ek hizmetler</value></data>
+  <data name="Page_Users_Sub" xml:space="preserve"><value>Sistem hesapları, roller ve erişim yönetimi</value></data>
+  <data name="Page_Soon_Sub" xml:space="preserve"><value>Bu modül bir sonraki geliştirme adımında eklenecektir</value></data>
+  <data name="Dash_Welcome" xml:space="preserve"><value>Tekrar hoş geldiniz, {0}</value></data>
   <data name="Dash_TotalFleet" xml:space="preserve"><value>Toplam Filo</value></data>
-  <data name="Dash_Available" xml:space="preserve"><value>Musait</value></data>
+  <data name="Dash_Available" xml:space="preserve"><value>Müsait</value></data>
   <data name="Dash_Rented" xml:space="preserve"><value>Kirada</value></data>
-  <data name="Dash_MonthRevenue" xml:space="preserve"><value>Aylik Gelir</value></data>
-  <data name="Dash_OverdueAlert" xml:space="preserve"><value>Gecikmis Kiralamalar</value></data>
-  <data name="Dash_InsuranceAlertTitle" xml:space="preserve"><value>Filo Uyari Bildirimi</value></data>
-  <data name="Dash_InsuranceAlertBody" xml:space="preserve"><value>{0} aracin sigorta veya muayene suresi 15 gun icinde doluyor.</value></data>
+  <data name="Dash_MonthRevenue" xml:space="preserve"><value>Aylık Gelir</value></data>
+  <data name="Dash_OverdueAlert" xml:space="preserve"><value>Gecikmiş Kiralamalar</value></data>
+  <data name="Dash_InsuranceAlertTitle" xml:space="preserve"><value>Filo Uyarı Bildirimi</value></data>
+  <data name="Dash_InsuranceAlertBody" xml:space="preserve"><value>{0} aracın sigorta veya muayene süresi 15 gün içinde doluyor.</value></data>
   <data name="Btn_Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="Btn_Language" xml:space="preserve"><value>TR / EN</value></data>
-  <data name="Status_Available" xml:space="preserve"><value>Musait</value></data>
+  <data name="Btn_Add" xml:space="preserve"><value>Ekle</value></data>
+  <data name="Btn_Edit" xml:space="preserve"><value>Düzenle</value></data>
+  <data name="Btn_Delete" xml:space="preserve"><value>Sil</value></data>
+  <data name="Btn_Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Btn_Export" xml:space="preserve"><value>Excel'e Aktar</value></data>
+  <data name="Btn_Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Btn_Cancel" xml:space="preserve"><value>İptal</value></data>
+  <data name="Btn_Browse" xml:space="preserve"><value>Fotoğraf seç...</value></data>
+  <data name="Btn_Clear" xml:space="preserve"><value>Temizle</value></data>
+  <data name="Btn_Rent" xml:space="preserve"><value>HEMEN KİRALA</value></data>
+  <data name="Btn_ToggleBlacklist" xml:space="preserve"><value>Kara liste aç/kapat</value></data>
+  <data name="Btn_ToggleActive" xml:space="preserve"><value>Aktif / Pasif yap</value></data>
+  <data name="Theme_Royal" xml:space="preserve"><value>Kraliyet Moru &amp; Altın</value></data>
+  <data name="Theme_Midnight" xml:space="preserve"><value>Gece Mavisi &amp; Amber</value></data>
+  <data name="Theme_Emerald" xml:space="preserve"><value>Zümrüt Yeşili &amp; Sarı</value></data>
+  <data name="Theme_Crimson" xml:space="preserve"><value>Kızıl &amp; Şampanya</value></data>
+  <data name="Theme_DarkMode" xml:space="preserve"><value>Karanlık mod</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Plaka, marka, model veya şube ara...</value></data>
+  <data name="Fleet_All" xml:space="preserve"><value>Tümü</value></data>
+  <data name="Fleet_Automatic" xml:space="preserve"><value>Sadece otomatik</value></data>
+  <data name="Fleet_AvailableOnly" xml:space="preserve"><value>Sadece müsait</value></data>
+  <data name="Fleet_ViewCards" xml:space="preserve"><value>Kartlar</value></data>
+  <data name="Fleet_ViewTable" xml:space="preserve"><value>Tablo</value></data>
+  <data name="Fleet_Count" xml:space="preserve"><value>{0} araç</value></data>
+  <data name="Fleet_Seats" xml:space="preserve"><value>{0} koltuk</value></data>
+  <data name="Fleet_Bags" xml:space="preserve"><value>{0} valiz</value></data>
+  <data name="Fleet_PerDay" xml:space="preserve"><value>/gün</value></data>
+  <data name="Fleet_OrSimilar" xml:space="preserve"><value>veya benzeri</value></data>
+  <data name="Fleet_Brands" xml:space="preserve"><value>Markalar</value></data>
+  <data name="Cat_Economy" xml:space="preserve"><value>Ekonomi</value></data>
+  <data name="Cat_Compact" xml:space="preserve"><value>Kompakt</value></data>
+  <data name="Cat_SUV" xml:space="preserve"><value>SUV</value></data>
+  <data name="Cat_Luxury" xml:space="preserve"><value>Lüks</value></data>
+  <data name="Cat_Van" xml:space="preserve"><value>Minibüs</value></data>
+  <data name="Fuel_Gasoline" xml:space="preserve"><value>Benzin</value></data>
+  <data name="Fuel_Diesel" xml:space="preserve"><value>Dizel</value></data>
+  <data name="Fuel_Hybrid" xml:space="preserve"><value>Hibrit</value></data>
+  <data name="Fuel_Electric" xml:space="preserve"><value>Elektrik</value></data>
+  <data name="Trans_Manual" xml:space="preserve"><value>Manuel</value></data>
+  <data name="Trans_Automatic" xml:space="preserve"><value>Otomatik</value></data>
+  <data name="Status_Available" xml:space="preserve"><value>Müsait</value></data>
   <data name="Status_Rented" xml:space="preserve"><value>Kirada</value></data>
   <data name="Status_Reserved" xml:space="preserve"><value>Rezerve</value></data>
-  <data name="Status_Maintenance" xml:space="preserve"><value>Bakimda</value></data>
-  <data name="Status_Overdue" xml:space="preserve"><value>Gecikmis</value></data>
-  <data name="Err_InvalidEmail" xml:space="preserve"><value>Lutfen gecerli bir e-posta adresi girin.</value></data>
-  <data name="Err_InvalidPlate" xml:space="preserve"><value>Plaka Turkiye formatina uygun olmalidir (orn. 34ABC123).</value></data>
+  <data name="Status_Maintenance" xml:space="preserve"><value>Bakımda</value></data>
+  <data name="Status_Overdue" xml:space="preserve"><value>Gecikmiş</value></data>
+  <data name="Rental_Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Rental_Completed" xml:space="preserve"><value>Tamamlandı</value></data>
+  <data name="Rental_Overdue" xml:space="preserve"><value>Gecikmiş</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>Yönetici</value></data>
+  <data name="Role_Employee" xml:space="preserve"><value>Personel</value></data>
+  <data name="CustType_Individual" xml:space="preserve"><value>Bireysel</value></data>
+  <data name="CustType_Corporate" xml:space="preserve"><value>Kurumsal</value></data>
+  <data name="Col_Plate" xml:space="preserve"><value>Plaka</value></data>
+  <data name="Col_Brand" xml:space="preserve"><value>Marka</value></data>
+  <data name="Col_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Col_Category" xml:space="preserve"><value>Kategori</value></data>
+  <data name="Col_Branch" xml:space="preserve"><value>Şube</value></data>
+  <data name="Col_Year" xml:space="preserve"><value>Yıl</value></data>
+  <data name="Col_Color" xml:space="preserve"><value>Renk</value></data>
+  <data name="Col_Fuel" xml:space="preserve"><value>Yakıt</value></data>
+  <data name="Col_Transmission" xml:space="preserve"><value>Vites</value></data>
+  <data name="Col_Seats" xml:space="preserve"><value>Koltuk</value></data>
+  <data name="Col_Luggage" xml:space="preserve"><value>Bagaj</value></data>
+  <data name="Col_Mileage" xml:space="preserve"><value>Kilometre</value></data>
+  <data name="Col_DailyPrice" xml:space="preserve"><value>Günlük ücret (₺)</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Durum</value></data>
+  <data name="Col_Insurance" xml:space="preserve"><value>Sigorta bitişi</value></data>
+  <data name="Col_Inspection" xml:space="preserve"><value>Muayene bitişi</value></data>
+  <data name="Col_Image" xml:space="preserve"><value>Fotoğraf</value></data>
+  <data name="Col_AC" xml:space="preserve"><value>Klima</value></data>
+  <data name="Col_Type" xml:space="preserve"><value>Tip</value></data>
+  <data name="Col_FullName" xml:space="preserve"><value>Ad Soyad</value></data>
+  <data name="Col_FirstName" xml:space="preserve"><value>Ad</value></data>
+  <data name="Col_LastName" xml:space="preserve"><value>Soyad</value></data>
+  <data name="Col_NationalId" xml:space="preserve"><value>T.C. Kimlik / Pasaport</value></data>
+  <data name="Col_Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Col_Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Col_BirthDate" xml:space="preserve"><value>Doğum tarihi</value></data>
+  <data name="Col_Age" xml:space="preserve"><value>Yaş</value></data>
+  <data name="Col_License" xml:space="preserve"><value>Ehliyet no</value></data>
+  <data name="Col_LicenseDate" xml:space="preserve"><value>Ehliyet alış tarihi</value></data>
+  <data name="Col_LicenseYears" xml:space="preserve"><value>Ehliyet yılı</value></data>
+  <data name="Col_Blacklisted" xml:space="preserve"><value>Kara liste</value></data>
+  <data name="Col_Company" xml:space="preserve"><value>Şirket</value></data>
+  <data name="Col_TaxNo" xml:space="preserve"><value>Vergi numarası</value></data>
+  <data name="Col_RentalCount" xml:space="preserve"><value>Kiralama</value></data>
+  <data name="Col_TotalSpent" xml:space="preserve"><value>Toplam harcama</value></data>
+  <data name="Col_Pickup" xml:space="preserve"><value>Alış</value></data>
+  <data name="Col_Return" xml:space="preserve"><value>İade</value></data>
+  <data name="Col_Total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Col_Vehicle" xml:space="preserve"><value>Araç</value></data>
+  <data name="Col_Name" xml:space="preserve"><value>Ad</value></data>
+  <data name="Col_City" xml:space="preserve"><value>Şehir</value></data>
+  <data name="Col_Address" xml:space="preserve"><value>Adres</value></data>
+  <data name="Col_BaseRate" xml:space="preserve"><value>Baz günlük ücret (₺)</value></data>
+  <data name="Col_Deposit" xml:space="preserve"><value>Depozito (₺)</value></data>
+  <data name="Col_MinAge" xml:space="preserve"><value>Min. sürücü yaşı</value></data>
+  <data name="Col_MinLicense" xml:space="preserve"><value>Min. ehliyet yılı</value></data>
+  <data name="Col_PricePerDay" xml:space="preserve"><value>Günlük ücret (₺)</value></data>
+  <data name="Col_Username" xml:space="preserve"><value>Kullanıcı adı</value></data>
+  <data name="Col_Role" xml:space="preserve"><value>Rol</value></data>
+  <data name="Col_Active" xml:space="preserve"><value>Aktif</value></data>
+  <data name="Col_Created" xml:space="preserve"><value>Oluşturulma</value></data>
+  <data name="Col_Password" xml:space="preserve"><value>Şifre</value></data>
+  <data name="Tab_Brands" xml:space="preserve"><value>Markalar</value></data>
+  <data name="Tab_Models" xml:space="preserve"><value>Modeller</value></data>
+  <data name="Tab_Categories" xml:space="preserve"><value>Kategoriler</value></data>
+  <data name="Tab_Branches" xml:space="preserve"><value>Şubeler</value></data>
+  <data name="Tab_Extras" xml:space="preserve"><value>Ek hizmetler</value></data>
+  <data name="Lookup_Hint" xml:space="preserve"><value>Yeni kayıt için en üst satıra tıklayın, güncellemek için hücreyi düzenleyin, silmek için Delete tuşuna basın.</value></data>
+  <data name="Cust_History" xml:space="preserve"><value>Kiralama geçmişi</value></data>
+  <data name="Edit_NewVehicle" xml:space="preserve"><value>Yeni araç</value></data>
+  <data name="Edit_EditVehicle" xml:space="preserve"><value>Aracı düzenle</value></data>
+  <data name="Edit_NewCustomer" xml:space="preserve"><value>Yeni müşteri</value></data>
+  <data name="Edit_EditCustomer" xml:space="preserve"><value>Müşteriyi düzenle</value></data>
+  <data name="Edit_NewUser" xml:space="preserve"><value>Yeni kullanıcı</value></data>
+  <data name="Edit_SectionVehicle" xml:space="preserve"><value>ARAÇ BİLGİLERİ</value></data>
+  <data name="Edit_SectionSpecs" xml:space="preserve"><value>ÖZELLİKLER &amp; FİYAT</value></data>
+  <data name="Edit_SectionCompliance" xml:space="preserve"><value>SİGORTA &amp; MUAYENE</value></data>
+  <data name="Edit_SectionPersonal" xml:space="preserve"><value>KİŞİSEL BİLGİLER</value></data>
+  <data name="Edit_SectionLicense" xml:space="preserve"><value>EHLİYET BİLGİLERİ</value></data>
+  <data name="Edit_SectionCompany" xml:space="preserve"><value>ŞİRKET BİLGİLERİ</value></data>
+  <data name="Dlg_Info" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="Dlg_Confirm" xml:space="preserve"><value>Onay</value></data>
+  <data name="Dlg_Error" xml:space="preserve"><value>İşlem tamamlanamadı</value></data>
+  <data name="Confirm_Delete" xml:space="preserve"><value>"{0}" kaydını silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</value></data>
+  <data name="Msg_Saved" xml:space="preserve"><value>"{0}" başarıyla kaydedildi.</value></data>
+  <data name="Msg_Deleted" xml:space="preserve"><value>"{0}" silindi.</value></data>
+  <data name="Msg_Exported" xml:space="preserve"><value>Şuraya aktarıldı: {0}</value></data>
+  <data name="Msg_SelectRow" xml:space="preserve"><value>Lütfen önce bir kayıt seçin.</value></data>
+  <data name="Msg_RentSelected" xml:space="preserve"><value>{0} seçildi. Kiralama sihirbazı burada açılacaktır.</value></data>
+  <data name="Msg_BlacklistOn" xml:space="preserve"><value>{0} kara listeye eklendi.</value></data>
+  <data name="Msg_BlacklistOff" xml:space="preserve"><value>{0} kara listeden çıkarıldı.</value></data>
+  <data name="Msg_Done" xml:space="preserve"><value>Tamam</value></data>
+  <data name="Err_InvalidEmail" xml:space="preserve"><value>Lütfen geçerli bir e-posta adresi girin.</value></data>
+  <data name="Err_InvalidPlate" xml:space="preserve"><value>Plaka Türkiye formatına uygun olmalıdır (örn. 34ABC123).</value></data>
   <data name="Err_NegativeMileage" xml:space="preserve"><value>Kilometre negatif olamaz.</value></data>
-  <data name="Err_InvalidDailyPrice" xml:space="preserve"><value>Gunluk ucret sifirdan buyuk olmalidir.</value></data>
-  <data name="Err_VehicleNotAvailable" xml:space="preserve"><value>{0} plakali arac secilen tarihler icin musait degil.</value></data>
-  <data name="Err_CustomerBlacklisted" xml:space="preserve"><value>Bu musteri kara listede oldugu icin arac kiralayamaz.</value></data>
-  <data name="Err_DriverTooYoung" xml:space="preserve"><value>Bu arac kategorisi icin surucu en az {0} yasinda olmalidir.</value></data>
-  <data name="Err_InsufficientLicenseYears" xml:space="preserve"><value>Surucu en az {0} yillik ehliyete sahip olmalidir.</value></data>
-  <data name="Err_InvalidReturnKm" xml:space="preserve"><value>Iade kilometresi teslim kilometresi olan {0} km'den kucuk olamaz.</value></data>
-  <data name="Err_InvalidDateRange" xml:space="preserve"><value>Iade tarihi alis tarihinden sonra olmalidir.</value></data>
-  <data name="Err_RequiredFields" xml:space="preserve"><value>Lutfen tum zorunlu alanlari doldurun.</value></data>
-  <data name="Err_UnderageCustomer" xml:space="preserve"><value>Musteri en az 18 yasinda olmalidir.</value></data>
-  <data name="Err_DuplicatePlate" xml:space="preserve"><value>{0} plakali arac zaten kayitli.</value></data>
-  <data name="Err_DuplicateUsername" xml:space="preserve"><value>Bu kullanici adi zaten alinmis.</value></data>
-  <data name="Err_VehicleHasHistory" xml:space="preserve"><value>Kiralama gecmisi olan bir arac silinemez.</value></data>
-  <data name="Err_CustomerHasHistory" xml:space="preserve"><value>Kiralama gecmisi olan bir musteri silinemez.</value></data>
-  <data name="Err_RentalAlreadyCompleted" xml:space="preserve"><value>Bu kiralama zaten tamamlanmis.</value></data>
+  <data name="Err_InvalidDailyPrice" xml:space="preserve"><value>Günlük ücret sıfırdan büyük olmalıdır.</value></data>
+  <data name="Err_VehicleNotAvailable" xml:space="preserve"><value>{0} plakalı araç seçilen tarihler için müsait değil.</value></data>
+  <data name="Err_CustomerBlacklisted" xml:space="preserve"><value>Bu müşteri kara listede olduğu için araç kiralayamaz.</value></data>
+  <data name="Err_DriverTooYoung" xml:space="preserve"><value>Bu araç kategorisi için sürücü en az {0} yaşında olmalıdır.</value></data>
+  <data name="Err_InsufficientLicenseYears" xml:space="preserve"><value>Sürücü en az {0} yıllık ehliyete sahip olmalıdır.</value></data>
+  <data name="Err_InvalidReturnKm" xml:space="preserve"><value>İade kilometresi teslim kilometresi olan {0} km'den küçük olamaz.</value></data>
+  <data name="Err_InvalidDateRange" xml:space="preserve"><value>İade tarihi alış tarihinden sonra olmalıdır.</value></data>
+  <data name="Err_RequiredFields" xml:space="preserve"><value>Lütfen tüm zorunlu alanları doldurun.</value></data>
+  <data name="Err_Required" xml:space="preserve"><value>Bu alan zorunludur.</value></data>
+  <data name="Err_UnderageCustomer" xml:space="preserve"><value>Müşteri en az 18 yaşında olmalıdır.</value></data>
+  <data name="Err_DuplicatePlate" xml:space="preserve"><value>{0} plakalı araç zaten kayıtlı.</value></data>
+  <data name="Err_DuplicateUsername" xml:space="preserve"><value>Bu kullanıcı adı zaten alınmış.</value></data>
+  <data name="Err_VehicleHasHistory" xml:space="preserve"><value>Kiralama geçmişi olan bir araç silinemez.</value></data>
+  <data name="Err_CustomerHasHistory" xml:space="preserve"><value>Kiralama geçmişi olan bir müşteri silinemez.</value></data>
+  <data name="Err_RentalAlreadyCompleted" xml:space="preserve"><value>Bu kiralama zaten tamamlanmış.</value></data>
+  <data name="Err_InUse" xml:space="preserve"><value>Bu kayıt başka kayıtlar tarafından kullanıldığı için silinemez.</value></data>
+  <data name="Err_CannotDeactivateSelf" xml:space="preserve"><value>Kendi hesabınızı pasif yapamazsınız.</value></data>
+  <data name="Err_PasswordTooShort" xml:space="preserve"><value>Şifre en az 6 karakter olmalıdır.</value></data>
+  <data name="Err_InvalidYear" xml:space="preserve"><value>Model yılı 2000 ile {0} arasında olmalıdır.</value></data>
+  <data name="Err_LicenseBeforeBirth" xml:space="preserve"><value>Ehliyet tarihi 18 yaş gününden önce olamaz.</value></data>
+  <data name="Err_UserNotFound" xml:space="preserve"><value>Kullanıcı bulunamadı.</value></data>
+  <data name="Err_CustomerNotFound" xml:space="preserve"><value>Müşteri bulunamadı.</value></data>
+  <data name="Err_VehicleNotFound" xml:space="preserve"><value>Araç bulunamadı.</value></data>
+  <data name="Err_RentalNotFound" xml:space="preserve"><value>Kiralama bulunamadı.</value></data>
+  <data name="Err_Database" xml:space="preserve"><value>Veritabanı işlemi tamamlayamadı. Lütfen bilgilerinizi kontrol edip tekrar deneyin.</value></data>
 </root>

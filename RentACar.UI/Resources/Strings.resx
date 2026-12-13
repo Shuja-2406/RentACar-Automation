@@ -11,6 +11,8 @@
   <data name="Login_Username" xml:space="preserve"><value>Username</value></data>
   <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
   <data name="Login_SignIn" xml:space="preserve"><value>SIGN IN</value></data>
+  <data name="Login_Welcome" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="Login_WelcomeSub" xml:space="preserve"><value>Please enter your account details</value></data>
   <data name="Login_InvalidCredentials" xml:space="preserve"><value>Invalid username or password.</value></data>
   <data name="Menu_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Menu_Fleet" xml:space="preserve"><value>Fleet &amp; Vehicles</value></data>
@@ -25,6 +27,15 @@
   <data name="Menu_Lookups" xml:space="preserve"><value>Lookups</value></data>
   <data name="Menu_Users" xml:space="preserve"><value>Users</value></data>
   <data name="Menu_Logout" xml:space="preserve"><value>Sign Out</value></data>
+  <data name="Menu_GroupOperations" xml:space="preserve"><value>OPERATIONS</value></data>
+  <data name="Menu_GroupManagement" xml:space="preserve"><value>MANAGEMENT</value></data>
+  <data name="Menu_GroupInsights" xml:space="preserve"><value>INSIGHTS</value></data>
+  <data name="Page_Dashboard_Sub" xml:space="preserve"><value>Live overview of your fleet, rentals and revenue</value></data>
+  <data name="Page_Fleet_Sub" xml:space="preserve"><value>Browse, filter and manage every vehicle in your fleet</value></data>
+  <data name="Page_Customers_Sub" xml:space="preserve"><value>Individual and corporate customers with full rental history</value></data>
+  <data name="Page_Lookups_Sub" xml:space="preserve"><value>Brands, models, categories, branches and extra services</value></data>
+  <data name="Page_Users_Sub" xml:space="preserve"><value>System accounts, roles and access</value></data>
+  <data name="Page_Soon_Sub" xml:space="preserve"><value>This module is being built in the next development step</value></data>
   <data name="Dash_Welcome" xml:space="preserve"><value>Welcome back, {0}</value></data>
   <data name="Dash_TotalFleet" xml:space="preserve"><value>Total Fleet</value></data>
   <data name="Dash_Available" xml:space="preserve"><value>Available</value></data>
@@ -35,13 +46,142 @@
   <data name="Dash_InsuranceAlertBody" xml:space="preserve"><value>{0} vehicle(s) have insurance or inspection expiring within 15 days.</value></data>
   <data name="Btn_Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="Btn_Language" xml:space="preserve"><value>TR / EN</value></data>
+  <data name="Btn_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Btn_Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Btn_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Btn_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Btn_Export" xml:space="preserve"><value>Export to Excel</value></data>
+  <data name="Btn_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Btn_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Btn_Browse" xml:space="preserve"><value>Choose photo...</value></data>
+  <data name="Btn_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Btn_Rent" xml:space="preserve"><value>RENT NOW</value></data>
+  <data name="Btn_ToggleBlacklist" xml:space="preserve"><value>Blacklist on / off</value></data>
+  <data name="Btn_ToggleActive" xml:space="preserve"><value>Activate / Deactivate</value></data>
+  <data name="Theme_Royal" xml:space="preserve"><value>Royal Purple &amp; Gold</value></data>
+  <data name="Theme_Midnight" xml:space="preserve"><value>Midnight Blue &amp; Amber</value></data>
+  <data name="Theme_Emerald" xml:space="preserve"><value>Emerald &amp; Yellow</value></data>
+  <data name="Theme_Crimson" xml:space="preserve"><value>Crimson &amp; Champagne</value></data>
+  <data name="Theme_DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="Search_Placeholder" xml:space="preserve"><value>Search plate, brand, model, branch...</value></data>
+  <data name="Fleet_All" xml:space="preserve"><value>All</value></data>
+  <data name="Fleet_Automatic" xml:space="preserve"><value>Automatic only</value></data>
+  <data name="Fleet_AvailableOnly" xml:space="preserve"><value>Available only</value></data>
+  <data name="Fleet_ViewCards" xml:space="preserve"><value>Cards</value></data>
+  <data name="Fleet_ViewTable" xml:space="preserve"><value>Table</value></data>
+  <data name="Fleet_Count" xml:space="preserve"><value>{0} vehicles</value></data>
+  <data name="Fleet_Seats" xml:space="preserve"><value>{0} seats</value></data>
+  <data name="Fleet_Bags" xml:space="preserve"><value>{0} bags</value></data>
+  <data name="Fleet_PerDay" xml:space="preserve"><value>/day</value></data>
+  <data name="Fleet_OrSimilar" xml:space="preserve"><value>or similar</value></data>
+  <data name="Fleet_Brands" xml:space="preserve"><value>Brands</value></data>
+  <data name="Cat_Economy" xml:space="preserve"><value>Economy</value></data>
+  <data name="Cat_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Cat_SUV" xml:space="preserve"><value>SUV</value></data>
+  <data name="Cat_Luxury" xml:space="preserve"><value>Luxury</value></data>
+  <data name="Cat_Van" xml:space="preserve"><value>Van</value></data>
+  <data name="Fuel_Gasoline" xml:space="preserve"><value>Gasoline</value></data>
+  <data name="Fuel_Diesel" xml:space="preserve"><value>Diesel</value></data>
+  <data name="Fuel_Hybrid" xml:space="preserve"><value>Hybrid</value></data>
+  <data name="Fuel_Electric" xml:space="preserve"><value>Electric</value></data>
+  <data name="Trans_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Trans_Automatic" xml:space="preserve"><value>Automatic</value></data>
   <data name="Status_Available" xml:space="preserve"><value>Available</value></data>
   <data name="Status_Rented" xml:space="preserve"><value>Rented</value></data>
   <data name="Status_Reserved" xml:space="preserve"><value>Reserved</value></data>
   <data name="Status_Maintenance" xml:space="preserve"><value>In Maintenance</value></data>
   <data name="Status_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Rental_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Rental_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Rental_Overdue" xml:space="preserve"><value>Overdue</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role_Employee" xml:space="preserve"><value>Employee</value></data>
+  <data name="CustType_Individual" xml:space="preserve"><value>Individual</value></data>
+  <data name="CustType_Corporate" xml:space="preserve"><value>Corporate</value></data>
+  <data name="Col_Plate" xml:space="preserve"><value>Plate</value></data>
+  <data name="Col_Brand" xml:space="preserve"><value>Brand</value></data>
+  <data name="Col_Model" xml:space="preserve"><value>Model</value></data>
+  <data name="Col_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Col_Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Col_Year" xml:space="preserve"><value>Year</value></data>
+  <data name="Col_Color" xml:space="preserve"><value>Color</value></data>
+  <data name="Col_Fuel" xml:space="preserve"><value>Fuel</value></data>
+  <data name="Col_Transmission" xml:space="preserve"><value>Transmission</value></data>
+  <data name="Col_Seats" xml:space="preserve"><value>Seats</value></data>
+  <data name="Col_Luggage" xml:space="preserve"><value>Luggage</value></data>
+  <data name="Col_Mileage" xml:space="preserve"><value>Mileage (km)</value></data>
+  <data name="Col_DailyPrice" xml:space="preserve"><value>Daily price (₺)</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Col_Insurance" xml:space="preserve"><value>Insurance expiry</value></data>
+  <data name="Col_Inspection" xml:space="preserve"><value>Inspection expiry</value></data>
+  <data name="Col_Image" xml:space="preserve"><value>Photo</value></data>
+  <data name="Col_AC" xml:space="preserve"><value>Air conditioning</value></data>
+  <data name="Col_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="Col_FullName" xml:space="preserve"><value>Name</value></data>
+  <data name="Col_FirstName" xml:space="preserve"><value>First name</value></data>
+  <data name="Col_LastName" xml:space="preserve"><value>Last name</value></data>
+  <data name="Col_NationalId" xml:space="preserve"><value>National ID / Passport</value></data>
+  <data name="Col_Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Col_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Col_BirthDate" xml:space="preserve"><value>Birth date</value></data>
+  <data name="Col_Age" xml:space="preserve"><value>Age</value></data>
+  <data name="Col_License" xml:space="preserve"><value>License no.</value></data>
+  <data name="Col_LicenseDate" xml:space="preserve"><value>License issue date</value></data>
+  <data name="Col_LicenseYears" xml:space="preserve"><value>License years</value></data>
+  <data name="Col_Blacklisted" xml:space="preserve"><value>Blacklisted</value></data>
+  <data name="Col_Company" xml:space="preserve"><value>Company</value></data>
+  <data name="Col_TaxNo" xml:space="preserve"><value>Tax number</value></data>
+  <data name="Col_RentalCount" xml:space="preserve"><value>Rentals</value></data>
+  <data name="Col_TotalSpent" xml:space="preserve"><value>Total spent</value></data>
+  <data name="Col_Pickup" xml:space="preserve"><value>Pickup</value></data>
+  <data name="Col_Return" xml:space="preserve"><value>Return</value></data>
+  <data name="Col_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Col_Vehicle" xml:space="preserve"><value>Vehicle</value></data>
+  <data name="Col_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Col_City" xml:space="preserve"><value>City</value></data>
+  <data name="Col_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Col_BaseRate" xml:space="preserve"><value>Base daily rate (₺)</value></data>
+  <data name="Col_Deposit" xml:space="preserve"><value>Deposit (₺)</value></data>
+  <data name="Col_MinAge" xml:space="preserve"><value>Min. driver age</value></data>
+  <data name="Col_MinLicense" xml:space="preserve"><value>Min. license years</value></data>
+  <data name="Col_PricePerDay" xml:space="preserve"><value>Price per day (₺)</value></data>
+  <data name="Col_Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Col_Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Col_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Col_Created" xml:space="preserve"><value>Created</value></data>
+  <data name="Col_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Tab_Brands" xml:space="preserve"><value>Brands</value></data>
+  <data name="Tab_Models" xml:space="preserve"><value>Models</value></data>
+  <data name="Tab_Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Tab_Branches" xml:space="preserve"><value>Branches</value></data>
+  <data name="Tab_Extras" xml:space="preserve"><value>Extra services</value></data>
+  <data name="Lookup_Hint" xml:space="preserve"><value>Click the top row to add a record, edit cells directly to update, and press Delete to remove.</value></data>
+  <data name="Cust_History" xml:space="preserve"><value>Rental history</value></data>
+  <data name="Edit_NewVehicle" xml:space="preserve"><value>New vehicle</value></data>
+  <data name="Edit_EditVehicle" xml:space="preserve"><value>Edit vehicle</value></data>
+  <data name="Edit_NewCustomer" xml:space="preserve"><value>New customer</value></data>
+  <data name="Edit_EditCustomer" xml:space="preserve"><value>Edit customer</value></data>
+  <data name="Edit_NewUser" xml:space="preserve"><value>New user</value></data>
+  <data name="Edit_SectionVehicle" xml:space="preserve"><value>VEHICLE DETAILS</value></data>
+  <data name="Edit_SectionSpecs" xml:space="preserve"><value>SPECIFICATIONS &amp; PRICING</value></data>
+  <data name="Edit_SectionCompliance" xml:space="preserve"><value>COMPLIANCE</value></data>
+  <data name="Edit_SectionPersonal" xml:space="preserve"><value>PERSONAL DETAILS</value></data>
+  <data name="Edit_SectionLicense" xml:space="preserve"><value>DRIVER'S LICENSE</value></data>
+  <data name="Edit_SectionCompany" xml:space="preserve"><value>COMPANY</value></data>
+  <data name="Dlg_Info" xml:space="preserve"><value>Information</value></data>
+  <data name="Dlg_Confirm" xml:space="preserve"><value>Please confirm</value></data>
+  <data name="Dlg_Error" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Confirm_Delete" xml:space="preserve"><value>Are you sure you want to delete "{0}"? This cannot be undone.</value></data>
+  <data name="Msg_Saved" xml:space="preserve"><value>"{0}" was saved successfully.</value></data>
+  <data name="Msg_Deleted" xml:space="preserve"><value>"{0}" was deleted.</value></data>
+  <data name="Msg_Exported" xml:space="preserve"><value>Exported to {0}</value></data>
+  <data name="Msg_SelectRow" xml:space="preserve"><value>Please select a record first.</value></data>
+  <data name="Msg_RentSelected" xml:space="preserve"><value>{0} selected. The rental wizard will open here.</value></data>
+  <data name="Msg_BlacklistOn" xml:space="preserve"><value>{0} was added to the blacklist.</value></data>
+  <data name="Msg_BlacklistOff" xml:space="preserve"><value>{0} was removed from the blacklist.</value></data>
+  <data name="Msg_Done" xml:space="preserve"><value>Done</value></data>
   <data name="Err_InvalidEmail" xml:space="preserve"><value>Please enter a valid email address.</value></data>
-  <data name="Err_InvalidPlate" xml:space="preserve"><value>Plate must match Turkish format (e.g., 34ABC123).</value></data>
+  <data name="Err_InvalidPlate" xml:space="preserve"><value>Plate must match the Turkish format (e.g. 34ABC123).</value></data>
   <data name="Err_NegativeMileage" xml:space="preserve"><value>Mileage cannot be negative.</value></data>
   <data name="Err_InvalidDailyPrice" xml:space="preserve"><value>Daily price must be greater than zero.</value></data>
   <data name="Err_VehicleNotAvailable" xml:space="preserve"><value>Vehicle {0} is not available for the selected dates.</value></data>
@@ -51,10 +191,21 @@
   <data name="Err_InvalidReturnKm" xml:space="preserve"><value>Return mileage cannot be less than pickup mileage ({0} km).</value></data>
   <data name="Err_InvalidDateRange" xml:space="preserve"><value>Return date must be after pickup date.</value></data>
   <data name="Err_RequiredFields" xml:space="preserve"><value>Please fill in all required fields.</value></data>
+  <data name="Err_Required" xml:space="preserve"><value>This field is required.</value></data>
   <data name="Err_UnderageCustomer" xml:space="preserve"><value>Customer must be at least 18 years old.</value></data>
   <data name="Err_DuplicatePlate" xml:space="preserve"><value>A vehicle with plate {0} already exists.</value></data>
   <data name="Err_DuplicateUsername" xml:space="preserve"><value>This username is already taken.</value></data>
   <data name="Err_VehicleHasHistory" xml:space="preserve"><value>Cannot delete a vehicle with existing rental history.</value></data>
   <data name="Err_CustomerHasHistory" xml:space="preserve"><value>Cannot delete a customer with existing rental history.</value></data>
   <data name="Err_RentalAlreadyCompleted" xml:space="preserve"><value>This rental has already been completed.</value></data>
+  <data name="Err_InUse" xml:space="preserve"><value>This record is used by other records and cannot be deleted.</value></data>
+  <data name="Err_CannotDeactivateSelf" xml:space="preserve"><value>You cannot deactivate your own account.</value></data>
+  <data name="Err_PasswordTooShort" xml:space="preserve"><value>Password must be at least 6 characters.</value></data>
+  <data name="Err_InvalidYear" xml:space="preserve"><value>Model year must be between 2000 and {0}.</value></data>
+  <data name="Err_LicenseBeforeBirth" xml:space="preserve"><value>License date cannot be before the 18th birthday.</value></data>
+  <data name="Err_UserNotFound" xml:space="preserve"><value>User not found.</value></data>
+  <data name="Err_CustomerNotFound" xml:space="preserve"><value>Customer not found.</value></data>
+  <data name="Err_VehicleNotFound" xml:space="preserve"><value>Vehicle not found.</value></data>
+  <data name="Err_RentalNotFound" xml:space="preserve"><value>Rental not found.</value></data>
+  <data name="Err_Database" xml:space="preserve"><value>The database could not complete the operation. Please check your input and try again.</value></data>
 </root>
