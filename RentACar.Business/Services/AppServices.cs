@@ -46,5 +46,7 @@ namespace RentACar.Business.Services
         }
 
         public IDashboardService CreateDashboardService() => new DashboardService(CreateDb());
+
+        public ILookupService CreateLookupService() => new LookupService(CreateDb());
     }
 }
