@@ -34,19 +34,19 @@ namespace RentACar.UI.Controls
             Padding = new Padding(24, 18, 24, 18);
             DoubleBuffered = true;
 
-            HeaderPanel = new Panel { Dock = DockStyle.Top, Height = 76 };
+            HeaderPanel = new Panel { Dock = DockStyle.Top, Height = 82 };
             TitleLabel = new LabelControl
             {
-                Location = new Point(0, 2),
+                Location = new Point(0, 0),
                 AutoSizeMode = LabelAutoSizeMode.Vertical,
                 Width = 760
             };
-            TitleLabel.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 23f, FontStyle.Bold);
+            TitleLabel.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 22f, FontStyle.Bold);
             TitleLabel.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
 
             SubtitleLabel = new LabelControl
             {
-                Location = new Point(2, 46),
+                Location = new Point(2, 48),
                 AutoSizeMode = LabelAutoSizeMode.Vertical,
                 Width = 820
             };
@@ -147,7 +147,7 @@ namespace RentACar.UI.Controls
             BtnDelete.Text = lm.Get("Btn_Delete");
             BtnRefresh.Text = lm.Get("Btn_Refresh");
             BtnExport.Text = lm.Get("Btn_Export");
-            BtnExport.Width = 136;
+            BtnExport.Width = 172;
         }
 
         public async Task LoadDataAsync()

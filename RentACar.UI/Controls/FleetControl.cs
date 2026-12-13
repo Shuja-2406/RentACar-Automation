@@ -1,4 +1,3 @@
-using System.IO;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Columns;
@@ -20,11 +19,12 @@ namespace RentACar.UI.Controls
         private readonly Panel _filterBar;
         private readonly FlowLayoutPanel _categoryChips;
         private readonly FlowLayoutPanel _brandChips;
+        private readonly FlowLayoutPanel _rightFilters;
         private readonly TextEdit _txtSearch;
-        private readonly CheckButton _chkAutoOnly;
-        private readonly CheckButton _chkAvailOnly;
-        private readonly CheckButton _btnViewCards;
-        private readonly CheckButton _btnViewTable;
+        private readonly DriveChip _chkAutoOnly;
+        private readonly DriveChip _chkAvailOnly;
+        private readonly DriveChip _btnViewCards;
+        private readonly DriveChip _btnViewTable;
         private readonly LabelControl _lblCount;
 
         private List<Vehicle> _allVehicles = new();
@@ -41,10 +41,22 @@ namespace RentACar.UI.Controls
         {
             _services = services;
 
-            // Cards / Table segmented toggle in right toolbar
-            _btnViewTable = MakeViewToggle("svgimages/dashboards/grid.svg", 10);
-            _btnViewCards = MakeViewToggle("svgimages/dashboards/cards.svg", 10);
-            _btnViewCards.Checked = true;
+            // Animated Cards / Table pill toggle in right toolbar
+            _btnViewTable = new DriveChip
+            {
+                GroupIndex = 10,
+                Height = 34,
+                SvgIcon = DriveNovaTheme.GetSvg("svgimages/dashboards/autofittogrid.svg"),
+                Margin = new Padding(6, 0, 0, 0)
+            };
+            _btnViewCards = new DriveChip
+            {
+                GroupIndex = 10,
+                Height = 34,
+                Checked = true,
+                SvgIcon = DriveNovaTheme.GetSvg("svgimages/dashboards/cards.svg"),
+                Margin = new Padding(6, 0, 0, 0)
+            };
             _btnViewCards.CheckedChanged += (_, _) => { if (_btnViewCards.Checked) SwitchView(cards: true); };
             _btnViewTable.CheckedChanged += (_, _) => { if (_btnViewTable.Checked) SwitchView(cards: false); };
 
@@ -55,36 +67,49 @@ namespace RentACar.UI.Controls
             RightActionsPanel.Controls.Add(_btnViewCards);
             RightActionsPanel.Controls.Add(_lblCount);
 
-            // Filter Bar (Obilet-style category pills + Rentalcars-style brand tiles + search)
-            _filterBar = new Panel { Dock = DockStyle.Top, Height = 92, Padding = new Padding(0, 2, 0, 6) };
+            // Animated Filter Bar (category pills + brand pills + quick toggles + search)
+            _filterBar = new Panel { Dock = DockStyle.Top, Height = 96, Padding = new Padding(0, 4, 0, 6) };
 
-            var topFilterRow = new Panel { Dock = DockStyle.Top, Height = 40 };
+            var topFilterRow = new Panel { Dock = DockStyle.Top, Height = 42 };
             _categoryChips = new FlowLayoutPanel
             {
                 Dock = DockStyle.Left,
                 AutoSize = true,
-                WrapContents = false
+                WrapContents = false,
+                Padding = new Padding(0, 4, 0, 0)
             };
 
-            _txtSearch = new TextEdit { Dock = DockStyle.Right, Width = 250 };
+            _rightFilters = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                WrapContents = false,
+                FlowDirection = FlowDirection.RightToLeft,
+                Padding = new Padding(0, 4, 0, 0)
+            };
+
+            _txtSearch = new TextEdit { Width = 240, Height = 32, Margin = new Padding(8, 1, 0, 0) };
             _txtSearch.Properties.Appearance.Font = new Font("Segoe UI", 9.5f);
             _txtSearch.EditValueChanged += (_, _) => ApplyFilter();
 
-            _chkAvailOnly = new CheckButton { Dock = DockStyle.Right, Width = 128, Margin = new Padding(6, 0, 6, 0) };
-            _chkAutoOnly = new CheckButton { Dock = DockStyle.Right, Width = 132, Margin = new Padding(6, 0, 6, 0) };
+            _chkAvailOnly = new DriveChip { Height = 32, Margin = new Padding(8, 0, 0, 0) };
+            _chkAutoOnly = new DriveChip { Height = 32, Margin = new Padding(8, 0, 0, 0) };
             _chkAvailOnly.CheckedChanged += (_, _) => ApplyFilter();
             _chkAutoOnly.CheckedChanged += (_, _) => ApplyFilter();
 
+            _rightFilters.Controls.Add(_txtSearch);
+            _rightFilters.Controls.Add(_chkAvailOnly);
+            _rightFilters.Controls.Add(_chkAutoOnly);
+
             topFilterRow.Controls.Add(_categoryChips);
-            topFilterRow.Controls.Add(_chkAutoOnly);
-            topFilterRow.Controls.Add(_chkAvailOnly);
-            topFilterRow.Controls.Add(_txtSearch);
+            topFilterRow.Controls.Add(_rightFilters);
 
             _brandChips = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom,
-                Height = 38,
-                WrapContents = false
+                Height = 40,
+                WrapContents = false,
+                Padding = new Padding(0, 4, 0, 0)
             };
 
             _filterBar.Controls.Add(topFilterRow);
@@ -96,16 +121,15 @@ namespace RentACar.UI.Controls
             Controls.SetChildIndex(ToolbarPanel, 2);
             Controls.SetChildIndex(HeaderPanel, 3);
 
-            // Hide GridView find panel because we have our sleek top search bar
             MainGridView.OptionsFind.AlwaysVisible = false;
             BuildTableColumns();
 
-            // Carwiz-inspired HTML/CSS TileView
+            // Showroom HTML/CSS TileView (sized generously so photo, specs, price & RENT NOW all show cleanly)
             _tileView = new TileView(Grid);
             _tileView.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
             _tileView.OptionsTiles.Orientation = Orientation.Vertical;
-            _tileView.OptionsTiles.ItemSize = new Size(358, 348);
-            _tileView.OptionsTiles.IndentBetweenItems = 18;
+            _tileView.OptionsTiles.ItemSize = new Size(340, 396);
+            _tileView.OptionsTiles.IndentBetweenItems = 16;
             _tileView.OptionsTiles.Padding = new Padding(4);
             _tileView.OptionsTiles.AllowItemHover = true;
             _tileView.OptionsBehavior.AutoPopulateColumns = true;
@@ -120,23 +144,6 @@ namespace RentACar.UI.Controls
             Load += async (_, _) => await LoadDataAsync();
         }
 
-        private CheckButton MakeViewToggle(string svgUri, int groupIndex)
-        {
-            var btn = new CheckButton
-            {
-                Size = new Size(92, 34),
-                GroupIndex = groupIndex,
-                Margin = new Padding(6, 0, 0, 0)
-            };
-            var svg = DriveNovaTheme.GetSvg(svgUri);
-            if (svg != null)
-            {
-                btn.ImageOptions.SvgImage = svg;
-                btn.ImageOptions.SvgImageSize = new Size(16, 16);
-            }
-            return btn;
-        }
-
         private void SwitchView(bool cards)
         {
             _isCardMode = cards;
@@ -149,14 +156,12 @@ namespace RentACar.UI.Controls
             string[] cats = { "ALL", "Economy", "Compact", "SUV", "Luxury", "Van" };
             foreach (var cat in cats)
             {
-                var chip = new CheckButton
+                var chip = new DriveChip
                 {
-                    AutoSize = true,
-                    MinimumSize = new Size(76, 32),
                     GroupIndex = 1,
                     Tag = cat,
                     Checked = cat == _selectedCategory,
-                    Margin = new Padding(0, 0, 6, 0)
+                    Height = 32
                 };
                 chip.CheckedChanged += (_, _) =>
                 {
@@ -178,15 +183,13 @@ namespace RentACar.UI.Controls
 
             foreach (var brand in list)
             {
-                var chip = new CheckButton
+                var chip = new DriveChip
                 {
-                    AutoSize = true,
-                    MinimumSize = new Size(70, 30),
                     GroupIndex = 2,
                     Tag = brand,
                     Checked = brand == _selectedBrand,
-                    Text = brand == "ALL" ? LanguageManager.Instance.Get("Fleet_All") : brand,
-                    Margin = new Padding(0, 2, 6, 0)
+                    Height = 30,
+                    Text = brand == "ALL" ? LanguageManager.Instance.Get("Fleet_All") : brand
                 };
                 chip.CheckedChanged += (_, _) =>
                 {
@@ -235,16 +238,6 @@ namespace RentACar.UI.Controls
             MainGridView.Columns.Add(col);
         }
 
-        private void RestyleAllChips()
-        {
-            foreach (CheckButton c in _categoryChips.Controls) DriveNovaTheme.StylePillChip(c);
-            foreach (CheckButton c in _brandChips.Controls) DriveNovaTheme.StylePillChip(c);
-            if (_chkAutoOnly != null) DriveNovaTheme.StylePillChip(_chkAutoOnly);
-            if (_chkAvailOnly != null) DriveNovaTheme.StylePillChip(_chkAvailOnly);
-            if (_btnViewCards != null) DriveNovaTheme.StylePillChip(_btnViewCards);
-            if (_btnViewTable != null) DriveNovaTheme.StylePillChip(_btnViewTable);
-        }
-
         protected override void ApplyCrudTheme()
         {
             base.ApplyCrudTheme();
@@ -252,8 +245,6 @@ namespace RentACar.UI.Controls
                 UpdateTileTemplate();
             if (_lblCount != null)
                 _lblCount.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
-            if (_categoryChips != null)
-                RestyleAllChips();
         }
 
         public override void ApplyLanguage()
@@ -269,12 +260,12 @@ namespace RentACar.UI.Controls
             _txtSearch.Properties.NullValuePrompt = lm.Get("Search_Placeholder");
             _txtSearch.Properties.NullValuePromptShowForEmptyValue = true;
 
-            foreach (CheckButton chip in _categoryChips.Controls)
+            foreach (DriveChip chip in _categoryChips.Controls)
             {
                 if (chip.Tag is string tag)
                     chip.Text = tag == "ALL" ? lm.Get("Fleet_All") : UiMessages.TranslateCategory(tag);
             }
-            foreach (CheckButton chip in _brandChips.Controls)
+            foreach (DriveChip chip in _brandChips.Controls)
             {
                 if (chip.Tag is string tag && tag == "ALL")
                     chip.Text = lm.Get("Fleet_All");
@@ -323,18 +314,17 @@ namespace RentACar.UI.Controls
             var items = filtered.Select(v => ToCardItem(v, lm)).ToList();
             Grid.DataSource = items;
             _lblCount.Text = lm.Get("Fleet_Count", items.Count);
-            RestyleAllChips();
         }
 
         private static VehicleCardItem ToCardItem(Vehicle v, LanguageManager lm)
         {
             var (badgeBg, badgeFg) = v.Status switch
             {
-                VehicleStatus.Available => ("#E6F7EE", "#008A43"),
-                VehicleStatus.Rented => ("#E6F0FC", "#0059B8"),
-                VehicleStatus.Reserved => ("#FFF7E0", "#B27A00"),
-                VehicleStatus.Maintenance => ("#FFF0E5", "#C2510A"),
-                _ => ("#F0F0F5", "#444444")
+                VehicleStatus.Available => ("#103527", "#34D399"),
+                VehicleStatus.Rented => ("#13294B", "#60A5FA"),
+                VehicleStatus.Reserved => ("#3B2B0A", "#FBBF24"),
+                VehicleStatus.Maintenance => ("#3D1F0D", "#FB923C"),
+                _ => ("#272A36", "#CBD5E1")
             };
 
             return new VehicleCardItem
@@ -344,7 +334,7 @@ namespace RentACar.UI.Controls
                 BrandName = v.CarModel.Brand.Name,
                 ModelName = v.CarModel.Name,
                 FullTitle = $"{v.CarModel.Brand.Name} {v.CarModel.Name}",
-                Subtitle = $"{lm.Get("Fleet_OrSimilar")} · {v.Year} {UiMessages.TranslateCategory(v.Category.Name)} · {v.Plate}",
+                Subtitle = $"{v.Year} {UiMessages.TranslateCategory(v.Category.Name)} · {v.Plate}",
                 CategoryLabel = UiMessages.TranslateCategory(v.Category.Name),
                 BranchName = v.Branch.Name,
                 Year = v.Year,
@@ -360,12 +350,10 @@ namespace RentACar.UI.Controls
                 BadgeBgHex = badgeBg,
                 BadgeFgHex = badgeFg,
                 RentBtnText = lm.Get("Btn_Rent"),
-                CardImage = ResolveVehicleImage(v),
+                CardImage = VehicleImageResolver.Resolve(v),
                 Entity = v
             };
         }
-
-        private static Image? ResolveVehicleImage(Vehicle v) => VehicleImageResolver.Resolve(v);
 
         private void UpdateTileTemplate()
         {
@@ -375,8 +363,9 @@ namespace RentACar.UI.Controls
             string titleColor = DriveNovaTheme.ToHex(DriveNovaTheme.TextColor);
             string mutedColor = DriveNovaTheme.ToHex(DriveNovaTheme.MutedTextColor);
             string accent = DriveNovaTheme.ToHex(pal.Accent);
+            string accentHover = DriveNovaTheme.ToHex(pal.AccentHover);
             string accentText = DriveNovaTheme.ToHex(pal.AccentText);
-            string priceColor = DriveNovaTheme.IsDark ? accent : DriveNovaTheme.ToHex(pal.Primary);
+            string priceColor = DriveNovaTheme.IsDark ? "#FFFFFF" : DriveNovaTheme.ToHex(pal.Primary);
 
             _tileView.TileHtmlTemplate.Template = @"
 <div class=""card"">
@@ -390,13 +379,8 @@ namespace RentACar.UI.Controls
   <div class=""img-wrap"">
     <img src=""${CardImage}"" class=""car-img"" />
   </div>
-  <div class=""specs"">
-    <span class=""spec"">${SeatsText}</span>
-    <span class=""spec"">· ${BagsText}</span>
-    <span class=""spec"">· ${TransmissionText}</span>
-    <span class=""spec"">· ${FuelText}</span>
-  </div>
-  <div class=""branch"">📍 ${BranchName}</div>
+  <div class=""specs"">${SeatsText} · ${BagsText} · ${TransmissionText} · ${FuelText}</div>
+  <div class=""branch"">${BranchName}</div>
   <div class=""footer"">
     <div class=""price-wrap"">
       <span class=""price"">${DailyPriceText}</span><span class=""per"">${PerDayText}</span>
@@ -410,14 +394,14 @@ namespace RentACar.UI.Controls
   background-color: {cardBg};
   border: 1px solid {border};
   border-radius: 14px;
-  padding: 14px 16px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   font-family: 'Segoe UI';
 }}
 .card:hover {{
-  border-color: {accent};
+  border-color: {accentHover};
 }}
 .header {{
   display: flex;
@@ -425,7 +409,7 @@ namespace RentACar.UI.Controls
   align-items: flex-start;
 }}
 .title {{
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   color: {titleColor};
 }}
@@ -435,7 +419,7 @@ namespace RentACar.UI.Controls
   margin-top: 2px;
 }}
 .badge {{
-  padding: 3px 10px;
+  padding: 3px 9px;
   border-radius: 10px;
   font-size: 10px;
   font-weight: bold;
@@ -444,54 +428,53 @@ namespace RentACar.UI.Controls
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #12141A;
+  background-color: #101218;
   border-radius: 10px;
-  margin: 10px 0px;
-  padding: 2px;
-  height: 162px;
+  margin: 8px 0px;
+  height: 154px;
 }}
 .car-img {{
-  width: 316px;
-  height: 156px;
+  width: 298px;
+  height: 148px;
   border-radius: 8px;
 }}
 .specs {{
   font-size: 11px;
   color: {mutedColor};
 }}
-.spec {{
-  margin-right: 4px;
-}}
 .branch {{
   font-size: 11px;
   color: {mutedColor};
-  margin-top: 3px;
+  margin-top: 2px;
 }}
 .footer {{
   display: flex;
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid {border};
-  padding-top: 10px;
+  padding-top: 9px;
   margin-top: 8px;
 }}
 .price {{
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
   color: {priceColor};
 }}
 .per {{
   font-size: 11px;
   color: {mutedColor};
-  margin-left: 2px;
+  margin-left: 3px;
 }}
 .btn-rent {{
   background-color: {accent};
   color: {accentText};
   font-size: 11px;
   font-weight: bold;
-  padding: 8px 16px;
-  border-radius: 16px;
+  padding: 7px 14px;
+  border-radius: 14px;
+}}
+.btn-rent:hover {{
+  background-color: {accentHover};
 }}";
         }
 
@@ -569,8 +552,8 @@ namespace RentACar.UI.Controls
             public string SeatsText { get; set; } = string.Empty;
             public string BagsText { get; set; } = string.Empty;
             public string StatusText { get; set; } = string.Empty;
-            public string BadgeBgHex { get; set; } = "#E6F7EE";
-            public string BadgeFgHex { get; set; } = "#008A43";
+            public string BadgeBgHex { get; set; } = "#103527";
+            public string BadgeFgHex { get; set; } = "#34D399";
             public string RentBtnText { get; set; } = "RENT NOW";
             public Image? CardImage { get; set; }
             public Vehicle Entity { get; set; } = null!;
