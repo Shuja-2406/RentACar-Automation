@@ -19,8 +19,8 @@ namespace RentACar.UI.Controls
         private readonly LabelControl _lblHeroSub;
         private readonly DriveButton _btnBrowseFleet;
         private readonly DriveButton _btnNewRental;
-        private readonly System.Windows.Forms.Timer _shimmerTimer;
         private float _shimmerX = -180f;
+        private readonly Dictionary<(string File, int W, int H), Bitmap> _scaledSlideCache = new();
 
         private readonly TableLayoutPanel _kpiRow;
         private readonly KpiCard _cardTotal;
@@ -171,15 +171,15 @@ namespace RentACar.UI.Controls
             Controls.Add(_kpiRow);
             Controls.Add(_heroPanel);
 
-            _shimmerTimer = new System.Windows.Forms.Timer { Interval = 24 };
-            _shimmerTimer.Tick += (_, _) =>
+            // 120Hz smooth crimson racing light sweep on hero banner
+            MotionHelper.RunLoop(_heroPanel, dt =>
             {
-                _shimmerX += 11f;
+                _shimmerX += 460f * dt;
                 if (_shimmerX > _heroPanel.Width + 240) _shimmerX = -200f;
                 if (_heroPanel.IsHandleCreated && Visible)
                     _heroPanel.Invalidate(new Rectangle(0, 0, _heroPanel.Width, 5));
-            };
-            _shimmerTimer.Start();
+                return true;
+            });
 
             _carouselTimer = new System.Windows.Forms.Timer { Interval = 4200 };
             _carouselTimer.Tick += (_, _) =>
@@ -253,6 +253,27 @@ namespace RentACar.UI.Controls
             e.Graphics.FillRectangle(sweep, _shimmerX, 0, 180, 4);
         }
 
+        private Bitmap? GetScaledSlide(string file, int maxW, int maxH)
+        {
+            var key = (file, maxW, maxH);
+            if (_scaledSlideCache.TryGetValue(key, out var cached)) return cached;
+
+            var src = DriveNovaTheme.LoadAssetImage(file);
+            if (src == null) return null;
+
+            float scale = Math.Min((float)maxW / src.Width, (float)maxH / src.Height);
+            int w = Math.Max(1, (int)(src.Width * scale));
+            int h = Math.Max(1, (int)(src.Height * scale));
+            var bmp = new Bitmap(w, h, PixelFormat.Format32bppPArgb);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(src, 0, 0, w, h);
+            }
+            _scaledSlideCache[key] = bmp;
+            return bmp;
+        }
+
         private void PaintShowroom(object? sender, PaintEventArgs e)
         {
             var rect = _showroomCard.ClientRectangle;
@@ -265,12 +286,12 @@ namespace RentACar.UI.Controls
             int imgBoxH = Math.Max(150, rect.Height - 28);
             var imgRect = new Rectangle(rect.Width - imgBoxW - 22, (rect.Height - imgBoxH) / 2, imgBoxW, imgBoxH);
 
-            if (_fadeAlpha < 1f)
+            if (_fadeAlpha < 0.995f)
             {
-                var prevImg = DriveNovaTheme.LoadAssetImage(_slides[_prevSlideIndex].ModelFile);
+                var prevImg = GetScaledSlide(_slides[_prevSlideIndex].ModelFile, imgBoxW, imgBoxH);
                 if (prevImg != null) DrawAlphaImage(e.Graphics, prevImg, imgRect, 1f - _fadeAlpha);
             }
-            var curImg = DriveNovaTheme.LoadAssetImage(_slides[_slideIndex].ModelFile);
+            var curImg = GetScaledSlide(_slides[_slideIndex].ModelFile, imgBoxW, imgBoxH);
             if (curImg != null) DrawAlphaImage(e.Graphics, curImg, imgRect, _fadeAlpha);
 
             int dotX = 138;
@@ -285,14 +306,16 @@ namespace RentACar.UI.Controls
             }
         }
 
-        private static void DrawAlphaImage(Graphics g, Image img, Rectangle bounds, float alpha)
+        private static void DrawAlphaImage(Graphics g, Bitmap img, Rectangle bounds, float alpha)
         {
             if (alpha <= 0.01f) return;
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            float scale = Math.Min((float)bounds.Width / img.Width, (float)bounds.Height / img.Height);
-            int w = (int)(img.Width * scale);
-            int h = (int)(img.Height * scale);
-            var dst = new Rectangle(bounds.X + (bounds.Width - w) / 2, bounds.Y + (bounds.Height - h) / 2, w, h);
+            var dst = new Rectangle(bounds.X + (bounds.Width - img.Width) / 2, bounds.Y + (bounds.Height - img.Height) / 2, img.Width, img.Height);
+
+            if (alpha >= 0.99f)
+            {
+                g.DrawImageUnscaled(img, dst.X, dst.Y);
+                return;
+            }
 
             using var ia = new ImageAttributes();
             var cm = new ColorMatrix { Matrix33 = Math.Clamp(alpha, 0f, 1f) };
@@ -366,8 +389,9 @@ namespace RentACar.UI.Controls
         {
             if (disposing)
             {
-                _shimmerTimer.Dispose();
                 _carouselTimer.Dispose();
+                foreach (var bmp in _scaledSlideCache.Values) bmp.Dispose();
+                _scaledSlideCache.Clear();
                 LanguageManager.Instance.LanguageChanged -= OnLangChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }

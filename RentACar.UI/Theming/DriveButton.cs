@@ -23,7 +23,7 @@ namespace RentACar.UI.Theming
         private float _pressT;
         private bool _isHovered;
         private bool _isPressed;
-        private readonly System.Windows.Forms.Timer _animTimer;
+        private bool _loopActive;
 
         public DriveButtonStyle ButtonStyle
         {
@@ -58,32 +58,37 @@ namespace RentACar.UI.Theming
                 true);
             BackColor = Color.Transparent;
 
-            _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
-            _animTimer.Tick += (_, _) =>
+            DriveNovaTheme.ThemeChanged += OnThemeChanged;
+        }
+
+        private void EnsureLoop()
+        {
+            if (_loopActive) return;
+            _loopActive = true;
+            MotionHelper.RunLoop(this, dt =>
             {
                 float targetHover = _isHovered ? 1f : 0f;
                 float targetPress = _isPressed ? 1f : 0f;
                 bool changed = false;
 
-                if (Math.Abs(_hoverT - targetHover) > 0.01f)
+                if (Math.Abs(_hoverT - targetHover) > 0.004f)
                 {
-                    _hoverT += (targetHover - _hoverT) * 0.25f;
+                    _hoverT = MotionHelper.SmoothLerp(_hoverT, targetHover, 18f, dt);
                     changed = true;
                 }
                 else _hoverT = targetHover;
 
-                if (Math.Abs(_pressT - targetPress) > 0.01f)
+                if (Math.Abs(_pressT - targetPress) > 0.004f)
                 {
-                    _pressT += (targetPress - _pressT) * 0.35f;
+                    _pressT = MotionHelper.SmoothLerp(_pressT, targetPress, 28f, dt);
                     changed = true;
                 }
                 else _pressT = targetPress;
 
                 if (changed) Invalidate();
-                else _animTimer.Stop();
-            };
-
-            DriveNovaTheme.ThemeChanged += OnThemeChanged;
+                else _loopActive = false;
+                return _loopActive;
+            });
         }
 
         private void OnThemeChanged(object? sender, EventArgs e) => Invalidate();
@@ -92,7 +97,7 @@ namespace RentACar.UI.Theming
         {
             base.OnMouseEnter(e);
             _isHovered = true;
-            _animTimer.Start();
+            EnsureLoop();
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -100,7 +105,7 @@ namespace RentACar.UI.Theming
             base.OnMouseLeave(e);
             _isHovered = false;
             _isPressed = false;
-            _animTimer.Start();
+            EnsureLoop();
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -109,7 +114,7 @@ namespace RentACar.UI.Theming
             if (e.Button == MouseButtons.Left)
             {
                 _isPressed = true;
-                _animTimer.Start();
+                EnsureLoop();
             }
         }
 
@@ -117,7 +122,7 @@ namespace RentACar.UI.Theming
         {
             base.OnMouseUp(e);
             _isPressed = false;
-            _animTimer.Start();
+            EnsureLoop();
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -200,8 +205,8 @@ namespace RentACar.UI.Theming
 
             if (_svgIcon != null)
             {
-                var bmp = _svgIcon.Render(new Size(16, 16), null);
-                g.DrawImage(bmp, startX, rect.Y + (rect.Height - 16) / 2, 16, 16);
+                var bmp = DriveNovaTheme.RenderSvgCached(_svgIcon, 16);
+                if (bmp != null) g.DrawImage(bmp, startX, rect.Y + (rect.Height - 16) / 2, 16, 16);
                 startX += 16 + gap;
             }
 
@@ -222,10 +227,7 @@ namespace RentACar.UI.Theming
         protected override void Dispose(bool disposing)
         {
             if (disposing)
-            {
-                _animTimer.Dispose();
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
-            }
             base.Dispose(disposing);
         }
     }

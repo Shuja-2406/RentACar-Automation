@@ -101,6 +101,7 @@ namespace RentACar.UI.Theming
         };
 
         private static readonly ConcurrentDictionary<string, Image?> ImageCache = new(StringComparer.OrdinalIgnoreCase);
+        private static readonly ConcurrentDictionary<(SvgImage, int), Image> SvgBitmapCache = new();
         private static Bitmap? _carbonTile;
 
         public static ThemePreset CurrentPreset { get; private set; } = ThemePreset.CarbonRoyalRed;
@@ -320,6 +321,12 @@ namespace RentACar.UI.Theming
         {
             try { return ImageResourceCache.Default.GetSvgImage(uri); }
             catch { return null; }
+        }
+
+        public static Image? RenderSvgCached(SvgImage? svg, int size)
+        {
+            if (svg == null) return null;
+            return SvgBitmapCache.GetOrAdd((svg, size), key => key.Item1.Render(new Size(key.Item2, key.Item2), null));
         }
     }
 }

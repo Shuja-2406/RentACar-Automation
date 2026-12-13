@@ -17,7 +17,7 @@ namespace RentACar.UI.Theming
         private float _pressT;
         private bool _isHovered;
         private bool _isPressed;
-        private readonly System.Windows.Forms.Timer _animTimer;
+        private bool _loopActive;
 
         public event EventHandler? CheckedChanged;
 
@@ -48,7 +48,7 @@ namespace RentACar.UI.Theming
                             other.Checked = false;
                     }
                 }
-                _animTimer.Start();
+                EnsureLoop();
                 CheckedChanged?.Invoke(this, EventArgs.Empty);
                 Invalidate();
             }
@@ -81,28 +81,33 @@ namespace RentACar.UI.Theming
                 true);
             BackColor = Color.Transparent;
 
-            _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
-            _animTimer.Tick += (_, _) =>
+            DriveNovaTheme.ThemeChanged += OnThemeChanged;
+        }
+
+        private void EnsureLoop()
+        {
+            if (_loopActive) return;
+            _loopActive = true;
+            MotionHelper.RunLoop(this, dt =>
             {
                 float tHover = _isHovered ? 1f : 0f;
                 float tActive = _checked ? 1f : 0f;
                 float tPress = _isPressed ? 1f : 0f;
                 bool changed = false;
 
-                if (Math.Abs(_hoverT - tHover) > 0.01f) { _hoverT += (tHover - _hoverT) * 0.28f; changed = true; }
+                if (Math.Abs(_hoverT - tHover) > 0.004f) { _hoverT = MotionHelper.SmoothLerp(_hoverT, tHover, 20f, dt); changed = true; }
                 else _hoverT = tHover;
 
-                if (Math.Abs(_activeT - tActive) > 0.01f) { _activeT += (tActive - _activeT) * 0.26f; changed = true; }
+                if (Math.Abs(_activeT - tActive) > 0.004f) { _activeT = MotionHelper.SmoothLerp(_activeT, tActive, 18f, dt); changed = true; }
                 else _activeT = tActive;
 
-                if (Math.Abs(_pressT - tPress) > 0.01f) { _pressT += (tPress - _pressT) * 0.35f; changed = true; }
+                if (Math.Abs(_pressT - tPress) > 0.004f) { _pressT = MotionHelper.SmoothLerp(_pressT, tPress, 28f, dt); changed = true; }
                 else _pressT = tPress;
 
                 if (changed) Invalidate();
-                else _animTimer.Stop();
-            };
-
-            DriveNovaTheme.ThemeChanged += OnThemeChanged;
+                else _loopActive = false;
+                return _loopActive;
+            });
         }
 
         private void OnThemeChanged(object? sender, EventArgs e) => Invalidate();
@@ -119,7 +124,7 @@ namespace RentACar.UI.Theming
         {
             base.OnMouseEnter(e);
             _isHovered = true;
-            _animTimer.Start();
+            EnsureLoop();
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -127,7 +132,7 @@ namespace RentACar.UI.Theming
             base.OnMouseLeave(e);
             _isHovered = false;
             _isPressed = false;
-            _animTimer.Start();
+            EnsureLoop();
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -136,7 +141,7 @@ namespace RentACar.UI.Theming
             if (e.Button == MouseButtons.Left)
             {
                 _isPressed = true;
-                _animTimer.Start();
+                EnsureLoop();
             }
         }
 
@@ -153,7 +158,7 @@ namespace RentACar.UI.Theming
                     else
                         Checked = !Checked;
                 }
-                _animTimer.Start();
+                EnsureLoop();
             }
         }
 
@@ -218,8 +223,8 @@ namespace RentACar.UI.Theming
 
             if (_svgIcon != null)
             {
-                var bmp = _svgIcon.Render(new Size(15, 15), null);
-                g.DrawImage(bmp, startX, rect.Y + (rect.Height - 15) / 2, 15, 15);
+                var bmp = DriveNovaTheme.RenderSvgCached(_svgIcon, 15);
+                if (bmp != null) g.DrawImage(bmp, startX, rect.Y + (rect.Height - 15) / 2, 15, 15);
                 startX += 15 + gap;
             }
 
@@ -240,10 +245,7 @@ namespace RentACar.UI.Theming
         protected override void Dispose(bool disposing)
         {
             if (disposing)
-            {
-                _animTimer.Dispose();
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
-            }
             base.Dispose(disposing);
         }
     }

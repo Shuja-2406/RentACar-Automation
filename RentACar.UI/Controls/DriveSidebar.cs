@@ -169,7 +169,7 @@ namespace RentACar.UI.Controls
             private bool _collapsed;
             private float _hoverT;
             private float _selectT;
-            private readonly System.Windows.Forms.Timer _animTimer;
+            private bool _loopActive;
 
             public string Key { get; }
 
@@ -180,7 +180,7 @@ namespace RentACar.UI.Controls
                 {
                     if (_selected == value) return;
                     _selected = value;
-                    _animTimer.Start();
+                    EnsureLoop();
                     Invalidate();
                 }
             }
@@ -201,23 +201,28 @@ namespace RentACar.UI.Controls
                     ControlStyles.SupportsTransparentBackColor,
                     true);
                 BackColor = Color.Transparent;
+            }
 
-                _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
-                _animTimer.Tick += (_, _) =>
+            private void EnsureLoop()
+            {
+                if (_loopActive) return;
+                _loopActive = true;
+                MotionHelper.RunLoop(this, dt =>
                 {
                     float tH = _hovered ? 1f : 0f;
                     float tS = _selected ? 1f : 0f;
                     bool changed = false;
 
-                    if (Math.Abs(_hoverT - tH) > 0.01f) { _hoverT += (tH - _hoverT) * 0.26f; changed = true; }
+                    if (Math.Abs(_hoverT - tH) > 0.004f) { _hoverT = MotionHelper.SmoothLerp(_hoverT, tH, 20f, dt); changed = true; }
                     else _hoverT = tH;
 
-                    if (Math.Abs(_selectT - tS) > 0.01f) { _selectT += (tS - _selectT) * 0.24f; changed = true; }
+                    if (Math.Abs(_selectT - tS) > 0.004f) { _selectT = MotionHelper.SmoothLerp(_selectT, tS, 16f, dt); changed = true; }
                     else _selectT = tS;
 
                     if (changed) Invalidate();
-                    else _animTimer.Stop();
-                };
+                    else _loopActive = false;
+                    return _loopActive;
+                });
             }
 
             public void SetCollapsed(bool collapsed)
@@ -230,7 +235,7 @@ namespace RentACar.UI.Controls
             {
                 base.OnMouseEnter(e);
                 _hovered = true;
-                _animTimer.Start();
+                EnsureLoop();
             }
 
             protected override void OnMouseLeave(EventArgs e)
@@ -238,7 +243,7 @@ namespace RentACar.UI.Controls
                 base.OnMouseLeave(e);
                 _hovered = false;
                 _pressed = false;
-                _animTimer.Start();
+                EnsureLoop();
             }
 
             protected override void OnMouseDown(MouseEventArgs e)
@@ -305,8 +310,8 @@ namespace RentACar.UI.Controls
 
                 if (_icon != null)
                 {
-                    var bmp = _icon.Render(new Size(18, 18), null);
-                    g.DrawImage(bmp, iconX, (Height - 18) / 2, 18, 18);
+                    var bmp = DriveNovaTheme.RenderSvgCached(_icon, 18);
+                    if (bmp != null) g.DrawImage(bmp, iconX, (Height - 18) / 2, 18, 18);
                 }
 
                 if (!_collapsed)
@@ -323,7 +328,6 @@ namespace RentACar.UI.Controls
 
             protected override void Dispose(bool disposing)
             {
-                if (disposing) _animTimer.Dispose();
                 base.Dispose(disposing);
             }
         }
