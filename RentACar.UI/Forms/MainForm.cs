@@ -56,8 +56,8 @@ namespace RentACar.UI.Forms
             _services = services;
             _currentUser = currentUser;
 
-            Size = new Size(1380, 840);
-            MinimumSize = new Size(1100, 700);
+            Size = new Size(1400, 860);
+            MinimumSize = new Size(1120, 700);
             StartPosition = FormStartPosition.CenterScreen;
             EnableAcrylicAccent = true;
 
@@ -85,11 +85,11 @@ namespace RentACar.UI.Forms
                 var p = preset;
                 var resKey = p switch
                 {
+                    ThemePreset.CarbonRoyalRed => "Theme_CarbonRed",
                     ThemePreset.RoyalPurpleGold => "Theme_Royal",
                     ThemePreset.MidnightBlueAmber => "Theme_Midnight",
                     ThemePreset.EmeraldYellow => "Theme_Emerald",
-                    ThemePreset.CrimsonChampagne => "Theme_Crimson",
-                    _ => "Theme_Royal"
+                    _ => "Theme_CarbonRed"
                 };
                 var item = new BarCheckItem { Checked = DriveNovaTheme.CurrentPreset == p };
                 item.ItemClick += (_, _) =>
@@ -111,18 +111,22 @@ namespace RentACar.UI.Forms
             _accordion = new AccordionControl
             {
                 Dock = DockStyle.Left,
-                Width = 246,
+                Width = 250,
                 ViewType = AccordionControlViewType.HamburgerMenu,
                 AllowItemSelection = true,
                 ScrollBarMode = ScrollBarMode.Auto
             };
 
-            // Branded Header inside Accordion
-            _brandHeader = new Panel { Dock = DockStyle.Top, Height = 64, Padding = new Padding(18, 12, 12, 8) };
-            _lblBrandTitle = new LabelControl { Text = "DRIVENOVA", Location = new Point(18, 12), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 28) };
-            _lblBrandTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 19f, FontStyle.Bold);
-            _lblBrandSub = new LabelControl { Text = "RENT A CAR", Location = new Point(20, 40), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 16) };
+            _brandHeader = new Panel { Dock = DockStyle.Top, Height = 72, Padding = new Padding(18, 12, 12, 8) };
+            _brandHeader.Paint += (_, e) => DriveNovaTheme.PaintCarbonSurface(e.Graphics, _brandHeader.ClientRectangle, addCrimsonEdgeGlow: true);
+
+            _lblBrandTitle = new LabelControl { Text = "DRIVENOVA", Location = new Point(18, 12), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 30) };
+            _lblBrandTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 21f, FontStyle.Bold);
+            _lblBrandTitle.Appearance.BackColor = Color.Transparent;
+
+            _lblBrandSub = new LabelControl { Text = "CARBON · ROYAL EDITION", Location = new Point(20, 44), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(210, 16) };
             _lblBrandSub.Appearance.Font = new Font("Segoe UI", 7.5f, FontStyle.Bold);
+            _lblBrandSub.Appearance.BackColor = Color.Transparent;
             _brandHeader.Controls.AddRange(new Control[] { _lblBrandTitle, _lblBrandSub });
 
             _grpOperations = new AccordionControlElement { Style = ElementStyle.Group, Expanded = true };
@@ -177,6 +181,7 @@ namespace RentACar.UI.Forms
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
             ApplyShellTheme();
             ApplyLanguage();
+            MotionHelper.FadeIn(this, 260);
 
             Shown += async (_, _) => await ShowStartupAlertsAsync();
         }
@@ -287,30 +292,30 @@ namespace RentACar.UI.Forms
         {
             var pal = DriveNovaTheme.Palette;
 
-            _brandHeader.BackColor = pal.PrimaryDeep;
-            _lblBrandTitle.Appearance.ForeColor = pal.Accent;
-            _lblBrandSub.Appearance.ForeColor = Color.FromArgb(200, 190, 225);
+            _brandHeader.Invalidate();
+            _lblBrandTitle.Appearance.ForeColor = Color.White;
+            _lblBrandSub.Appearance.ForeColor = pal.PrimaryHover;
 
             _accordion.Appearance.AccordionControl.BackColor = pal.PrimaryDeep;
             _accordion.Appearance.AccordionControl.Options.UseBackColor = true;
 
-            _accordion.Appearance.Group.Normal.ForeColor = Color.FromArgb(180, 168, 208);
+            _accordion.Appearance.Group.Normal.ForeColor = Color.FromArgb(148, 156, 178);
             _accordion.Appearance.Group.Normal.Font = new Font("Segoe UI", 8f, FontStyle.Bold);
             _accordion.Appearance.Group.Normal.Options.UseForeColor = true;
             _accordion.Appearance.Group.Normal.Options.UseFont = true;
 
-            _accordion.Appearance.Item.Normal.ForeColor = Color.FromArgb(240, 238, 248);
+            _accordion.Appearance.Item.Normal.ForeColor = Color.FromArgb(232, 236, 244);
             _accordion.Appearance.Item.Normal.BackColor = Color.Transparent;
             _accordion.Appearance.Item.Normal.Options.UseForeColor = true;
             _accordion.Appearance.Item.Normal.Options.UseBackColor = true;
 
-            _accordion.Appearance.Item.Hovered.BackColor = pal.PrimaryHover;
+            _accordion.Appearance.Item.Hovered.BackColor = Color.FromArgb(32, 35, 48);
             _accordion.Appearance.Item.Hovered.ForeColor = Color.White;
             _accordion.Appearance.Item.Hovered.Options.UseBackColor = true;
             _accordion.Appearance.Item.Hovered.Options.UseForeColor = true;
 
-            _accordion.Appearance.Item.Pressed.BackColor = pal.Accent;
-            _accordion.Appearance.Item.Pressed.ForeColor = pal.AccentText;
+            _accordion.Appearance.Item.Pressed.BackColor = pal.Primary;
+            _accordion.Appearance.Item.Pressed.ForeColor = Color.White;
             _accordion.Appearance.Item.Pressed.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
             _accordion.Appearance.Item.Pressed.Options.UseBackColor = true;
             _accordion.Appearance.Item.Pressed.Options.UseForeColor = true;

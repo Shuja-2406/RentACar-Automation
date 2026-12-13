@@ -104,8 +104,8 @@ namespace RentACar.UI.Controls
             _tileView = new TileView(Grid);
             _tileView.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
             _tileView.OptionsTiles.Orientation = Orientation.Vertical;
-            _tileView.OptionsTiles.ItemSize = new Size(340, 326);
-            _tileView.OptionsTiles.IndentBetweenItems = 16;
+            _tileView.OptionsTiles.ItemSize = new Size(358, 348);
+            _tileView.OptionsTiles.IndentBetweenItems = 18;
             _tileView.OptionsTiles.Padding = new Padding(4);
             _tileView.OptionsTiles.AllowItemHover = true;
             _tileView.OptionsBehavior.AutoPopulateColumns = true;
@@ -235,6 +235,16 @@ namespace RentACar.UI.Controls
             MainGridView.Columns.Add(col);
         }
 
+        private void RestyleAllChips()
+        {
+            foreach (CheckButton c in _categoryChips.Controls) DriveNovaTheme.StylePillChip(c);
+            foreach (CheckButton c in _brandChips.Controls) DriveNovaTheme.StylePillChip(c);
+            if (_chkAutoOnly != null) DriveNovaTheme.StylePillChip(_chkAutoOnly);
+            if (_chkAvailOnly != null) DriveNovaTheme.StylePillChip(_chkAvailOnly);
+            if (_btnViewCards != null) DriveNovaTheme.StylePillChip(_btnViewCards);
+            if (_btnViewTable != null) DriveNovaTheme.StylePillChip(_btnViewTable);
+        }
+
         protected override void ApplyCrudTheme()
         {
             base.ApplyCrudTheme();
@@ -242,6 +252,8 @@ namespace RentACar.UI.Controls
                 UpdateTileTemplate();
             if (_lblCount != null)
                 _lblCount.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
+            if (_categoryChips != null)
+                RestyleAllChips();
         }
 
         public override void ApplyLanguage()
@@ -311,6 +323,7 @@ namespace RentACar.UI.Controls
             var items = filtered.Select(v => ToCardItem(v, lm)).ToList();
             Grid.DataSource = items;
             _lblCount.Text = lm.Get("Fleet_Count", items.Count);
+            RestyleAllChips();
         }
 
         private static VehicleCardItem ToCardItem(Vehicle v, LanguageManager lm)
@@ -359,16 +372,41 @@ namespace RentACar.UI.Controls
                 using var ms = new MemoryStream(v.Image);
                 return new Bitmap(Image.FromStream(ms));
             }
-            string asset = v.Category.Name.ToLowerInvariant() switch
+
+            string modelKey = (v.CarModel?.Name ?? string.Empty).Trim().ToLowerInvariant();
+            string modelAsset = modelKey switch
             {
-                "economy" => "car_economy.jpg",
-                "compact" => "car_compact.jpg",
-                "suv" => "car_suv.jpg",
-                "luxury" => "car_luxury.jpg",
-                "van" => "car_van.jpg",
-                _ => "car_compact.jpg"
+                "clio" => "model_clio.jpg",
+                "megane" => "model_megane.jpg",
+                "egea" => "model_egea.jpg",
+                "500" => "model_500.jpg",
+                "corolla" => "model_corolla.jpg",
+                "c-hr" => "model_chr.jpg",
+                "2008" => "model_2008.jpg",
+                "3008" => "model_3008.jpg",
+                "320i" => "model_320i.jpg",
+                "x5" => "model_x5.jpg",
+                "c200" => "model_c200.jpg",
+                "vito" => "model_vito.jpg",
+                _ => string.Empty
             };
-            return DriveNovaTheme.LoadAssetImage(asset);
+
+            if (!string.IsNullOrEmpty(modelAsset))
+            {
+                var exact = DriveNovaTheme.LoadAssetImage(modelAsset);
+                if (exact != null) return exact;
+            }
+
+            string fallback = (v.Category?.Name ?? string.Empty).ToLowerInvariant() switch
+            {
+                "economy" => "model_clio.jpg",
+                "compact" => "model_corolla.jpg",
+                "suv" => "model_2008.jpg",
+                "luxury" => "model_320i.jpg",
+                "van" => "model_vito.jpg",
+                _ => "model_megane.jpg"
+            };
+            return DriveNovaTheme.LoadAssetImage(fallback);
         }
 
         private void UpdateTileTemplate()
@@ -448,15 +486,16 @@ namespace RentACar.UI.Controls
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #FFFFFF;
+  background-color: #12141A;
   border-radius: 10px;
   margin: 10px 0px;
-  padding: 6px;
-  height: 142px;
+  padding: 2px;
+  height: 162px;
 }}
 .car-img {{
-  width: 245px;
-  height: 130px;
+  width: 316px;
+  height: 156px;
+  border-radius: 8px;
 }}
 .specs {{
   font-size: 11px;

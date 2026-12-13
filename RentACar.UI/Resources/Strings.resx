@@ -58,11 +58,13 @@
   <data name="Btn_Rent" xml:space="preserve"><value>RENT NOW</value></data>
   <data name="Btn_ToggleBlacklist" xml:space="preserve"><value>Blacklist on / off</value></data>
   <data name="Btn_ToggleActive" xml:space="preserve"><value>Activate / Deactivate</value></data>
+  <data name="Theme_CarbonRed" xml:space="preserve"><value>Carbon Fibre &amp; Royal Red</value></data>
   <data name="Theme_Royal" xml:space="preserve"><value>Royal Purple &amp; Gold</value></data>
   <data name="Theme_Midnight" xml:space="preserve"><value>Midnight Blue &amp; Amber</value></data>
   <data name="Theme_Emerald" xml:space="preserve"><value>Emerald &amp; Yellow</value></data>
-  <data name="Theme_Crimson" xml:space="preserve"><value>Crimson &amp; Champagne</value></data>
   <data name="Theme_DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="Dash_ShowroomTitle" xml:space="preserve"><value>FEATURED SHOWROOM COLLECTION</value></data>
+  <data name="Dash_ShowroomSub" xml:space="preserve"><value>Auto-rotating highlights from your active fleet — click to browse all</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Search plate, brand, model, branch...</value></data>
   <data name="Fleet_All" xml:space="preserve"><value>All</value></data>
   <data name="Fleet_Automatic" xml:space="preserve"><value>Automatic only</value></data>

@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using DevExpress.XtraEditors;
 using RentACar.Business.Services;
 using RentACar.UI.Localization;
@@ -17,6 +18,8 @@ namespace RentACar.UI.Controls
         private readonly LabelControl _lblHeroSub;
         private readonly SimpleButton _btnBrowseFleet;
         private readonly SimpleButton _btnNewRental;
+        private readonly System.Windows.Forms.Timer _shimmerTimer;
+        private float _shimmerX = -180f;
 
         private readonly TableLayoutPanel _kpiRow;
         private readonly KpiCard _cardTotal;
@@ -25,6 +28,30 @@ namespace RentACar.UI.Controls
         private readonly KpiCard _cardRevenue;
         private readonly KpiCard _cardOverdue;
 
+        // Animated Showroom Carousel
+        private readonly Panel _showroomCard;
+        private readonly LabelControl _lblShowroomTitle;
+        private readonly LabelControl _lblShowroomSub;
+        private readonly LabelControl _lblCarName;
+        private readonly LabelControl _lblCarMeta;
+        private readonly LabelControl _lblCarPrice;
+        private readonly SimpleButton _btnPrevSlide;
+        private readonly SimpleButton _btnNextSlide;
+        private readonly System.Windows.Forms.Timer _carouselTimer;
+        private int _slideIndex;
+        private int _prevSlideIndex;
+        private float _fadeAlpha = 1f;
+
+        private readonly (string ModelFile, string Name, string Meta, string Price)[] _slides =
+        {
+            ("model_x5.jpg", "BMW X5 · FLAGSHIP SUV", "3.0L Diesel · Automatic · 5 Seats · Istanbul Airport", "₺6,200 /day"),
+            ("model_320i.jpg", "BMW 320i · EXECUTIVE SPORT", "2.0L Turbo · Automatic · Sapphire Black · Istanbul", "₺4,600 /day"),
+            ("model_c200.jpg", "MERCEDES-BENZ C200 · LUXURY", "Hybrid · Automatic · Selenite Silver · Ankara", "₺4,800 /day"),
+            ("model_3008.jpg", "PEUGEOT 3008 · GT SUV", "Diesel · Automatic · 5 Seats · Dark Graphite", "₺2,650 /day"),
+            ("model_chr.jpg", "TOYOTA C-HR · HYBRID COUPE", "Hybrid · Automatic · Titanium Two-Tone · Antalya", "₺2,400 /day"),
+            ("model_vito.jpg", "MERCEDES-BENZ VITO · VIP VAN", "Diesel · Automatic · 8 Seats · Obsidian Black", "₺3,400 /day")
+        };
+
         public DashboardOverviewControl(AppServices services, string userFullName, Action<string> navigate)
         {
             _services = services;
@@ -32,21 +59,20 @@ namespace RentACar.UI.Controls
             _navigate = navigate;
 
             Dock = DockStyle.Fill;
-            Padding = new Padding(24, 18, 24, 24);
+            Padding = new Padding(24, 16, 24, 20);
             DoubleBuffered = true;
 
             _heroPanel = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 200,
-                Padding = new Padding(28, 24, 28, 24)
+                Height = 196
             };
             _heroPanel.Paint += PaintHero;
             _heroPanel.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_heroPanel, 16);
 
             _lblWelcome = new LabelControl
             {
-                Location = new Point(30, 32),
+                Location = new Point(30, 28),
                 AutoSizeMode = LabelAutoSizeMode.None,
                 Size = new Size(760, 46)
             };
@@ -56,40 +82,29 @@ namespace RentACar.UI.Controls
 
             _lblHeroSub = new LabelControl
             {
-                Location = new Point(32, 82),
+                Location = new Point(32, 78),
                 AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(680, 26)
+                Size = new Size(680, 24)
             };
-            _lblHeroSub.Appearance.Font = new Font("Segoe UI", 10.5f);
-            _lblHeroSub.Appearance.ForeColor = Color.FromArgb(228, 220, 245);
+            _lblHeroSub.Appearance.Font = new Font("Segoe UI", 10f);
+            _lblHeroSub.Appearance.ForeColor = Color.FromArgb(215, 222, 236);
             _lblHeroSub.Appearance.BackColor = Color.Transparent;
 
-            _btnBrowseFleet = new SimpleButton
-            {
-                Location = new Point(32, 128),
-                Size = new Size(172, 40)
-            };
+            _btnBrowseFleet = new SimpleButton { Location = new Point(32, 124), Size = new Size(176, 42) };
             _btnBrowseFleet.Click += (_, _) => _navigate("fleet");
 
-            _btnNewRental = new SimpleButton
-            {
-                Location = new Point(216, 128),
-                Size = new Size(172, 40)
-            };
+            _btnNewRental = new SimpleButton { Location = new Point(220, 124), Size = new Size(176, 42) };
             _btnNewRental.Click += (_, _) => _navigate("new_rental");
 
-            _heroPanel.Controls.AddRange(new Control[]
-            {
-                _lblWelcome, _lblHeroSub, _btnBrowseFleet, _btnNewRental
-            });
+            _heroPanel.Controls.AddRange(new Control[] { _lblWelcome, _lblHeroSub, _btnBrowseFleet, _btnNewRental });
 
             _kpiRow = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 148,
+                Height = 142,
                 ColumnCount = 5,
                 RowCount = 1,
-                Padding = new Padding(0, 18, 0, 0)
+                Padding = new Padding(0, 16, 0, 0)
             };
             for (int i = 0; i < 5; i++)
                 _kpiRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20f));
@@ -98,7 +113,7 @@ namespace RentACar.UI.Controls
             _cardTotal = new KpiCard(() => DriveNovaTheme.Palette.Primary);
             _cardAvailable = new KpiCard(() => DriveNovaTheme.StatusAvailable);
             _cardRented = new KpiCard(() => DriveNovaTheme.StatusRented);
-            _cardRevenue = new KpiCard(() => DriveNovaTheme.Palette.Accent);
+            _cardRevenue = new KpiCard(() => DriveNovaTheme.Palette.PrimaryHover);
             _cardOverdue = new KpiCard(() => DriveNovaTheme.StatusOverdue);
 
             _kpiRow.Controls.Add(_cardTotal, 0, 0);
@@ -107,14 +122,98 @@ namespace RentACar.UI.Controls
             _kpiRow.Controls.Add(_cardRevenue, 3, 0);
             _kpiRow.Controls.Add(_cardOverdue, 4, 0);
 
+            // Animated Showroom Showcase
+            var showroomWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 16, 0, 0) };
+            _showroomCard = new Panel { Dock = DockStyle.Fill, Cursor = Cursors.Hand };
+            _showroomCard.Paint += PaintShowroom;
+            _showroomCard.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_showroomCard, 16);
+            _showroomCard.Click += (_, _) => _navigate("fleet");
+
+            _lblShowroomTitle = new LabelControl { Location = new Point(28, 22), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(520, 22) };
+            _lblShowroomTitle.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+            _lblShowroomTitle.Appearance.BackColor = Color.Transparent;
+
+            _lblCarName = new LabelControl { Location = new Point(28, 52), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(540, 44) };
+            _lblCarName.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 26f, FontStyle.Bold);
+            _lblCarName.Appearance.ForeColor = Color.White;
+            _lblCarName.Appearance.BackColor = Color.Transparent;
+
+            _lblCarMeta = new LabelControl { Location = new Point(30, 102), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(520, 24) };
+            _lblCarMeta.Appearance.Font = new Font("Segoe UI", 10f);
+            _lblCarMeta.Appearance.ForeColor = Color.FromArgb(196, 204, 222);
+            _lblCarMeta.Appearance.BackColor = Color.Transparent;
+
+            _lblCarPrice = new LabelControl { Location = new Point(30, 140), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(280, 40) };
+            _lblCarPrice.Appearance.Font = new Font("Bahnschrift SemiBold", 24f, FontStyle.Bold);
+            _lblCarPrice.Appearance.BackColor = Color.Transparent;
+
+            _lblShowroomSub = new LabelControl { Location = new Point(30, 190), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(520, 22) };
+            _lblShowroomSub.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Italic);
+            _lblShowroomSub.Appearance.ForeColor = Color.FromArgb(152, 162, 182);
+            _lblShowroomSub.Appearance.BackColor = Color.Transparent;
+
+            _btnPrevSlide = new SimpleButton { Location = new Point(30, 228), Size = new Size(42, 34), Text = "◀" };
+            _btnNextSlide = new SimpleButton { Location = new Point(80, 228), Size = new Size(42, 34), Text = "▶" };
+            _btnPrevSlide.Click += (_, _) => AdvanceSlide(-1);
+            _btnNextSlide.Click += (_, _) => AdvanceSlide(+1);
+
+            _showroomCard.Controls.AddRange(new Control[]
+            {
+                _lblShowroomTitle, _lblCarName, _lblCarMeta, _lblCarPrice, _lblShowroomSub,
+                _btnPrevSlide, _btnNextSlide
+            });
+            showroomWrap.Controls.Add(_showroomCard);
+
+            Controls.Add(showroomWrap);
             Controls.Add(_kpiRow);
             Controls.Add(_heroPanel);
 
+            // Subtle racing crimson light sweep on hero banner
+            _shimmerTimer = new System.Windows.Forms.Timer { Interval = 24 };
+            _shimmerTimer.Tick += (_, _) =>
+            {
+                _shimmerX += 11f;
+                if (_shimmerX > _heroPanel.Width + 240) _shimmerX = -200f;
+                if (_heroPanel.IsHandleCreated && Visible)
+                    _heroPanel.Invalidate(new Rectangle(0, 0, _heroPanel.Width, 5));
+            };
+            _shimmerTimer.Start();
+
+            // Auto-rotating showroom carousel every 3.8s
+            _carouselTimer = new System.Windows.Forms.Timer { Interval = 3800 };
+            _carouselTimer.Tick += (_, _) =>
+            {
+                if (Visible && IsHandleCreated) AdvanceSlide(+1);
+            };
+            _carouselTimer.Start();
+
             LanguageManager.Instance.LanguageChanged += OnLangChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
+            UpdateSlideTexts();
             ApplyTheme();
             ApplyLanguage();
             Load += async (_, _) => await RefreshAsync();
+        }
+
+        private void AdvanceSlide(int delta)
+        {
+            _prevSlideIndex = _slideIndex;
+            _slideIndex = (_slideIndex + delta + _slides.Length) % _slides.Length;
+            UpdateSlideTexts();
+            _fadeAlpha = 0f;
+            MotionHelper.Animate(_showroomCard, 360, p =>
+            {
+                _fadeAlpha = p;
+                _showroomCard.Invalidate();
+            });
+        }
+
+        private void UpdateSlideTexts()
+        {
+            var s = _slides[_slideIndex];
+            _lblCarName.Text = s.Name;
+            _lblCarMeta.Text = s.Meta;
+            _lblCarPrice.Text = s.Price;
         }
 
         private void PaintHero(object? sender, PaintEventArgs e)
@@ -123,7 +222,8 @@ namespace RentACar.UI.Controls
             if (rect.Width <= 0 || rect.Height <= 0) return;
 
             var pal = DriveNovaTheme.Palette;
-            var img = DriveNovaTheme.LoadAssetImage("hero_dashboard.jpg");
+            var img = DriveNovaTheme.LoadAssetImage("hero_dashboard_carbon.jpg")
+                      ?? DriveNovaTheme.LoadAssetImage("hero_dashboard.jpg");
             if (img != null)
             {
                 e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -134,16 +234,73 @@ namespace RentACar.UI.Controls
 
                 using var scrim = new LinearGradientBrush(
                     rect,
-                    Color.FromArgb(235, pal.PrimaryDeep),
-                    Color.FromArgb(95, pal.Primary),
+                    Color.FromArgb(238, pal.PrimaryDeep),
+                    Color.FromArgb(65, pal.Primary),
                     0f);
                 e.Graphics.FillRectangle(scrim, rect);
             }
             else
             {
-                using var brush = new LinearGradientBrush(rect, pal.PrimaryDeep, pal.Primary, 15f);
-                e.Graphics.FillRectangle(brush, rect);
+                DriveNovaTheme.PaintCarbonSurface(e.Graphics, rect);
             }
+
+            // Animated crimson light sweep across top edge
+            using var sweep = new LinearGradientBrush(
+                new RectangleF(_shimmerX, 0, 180, 4),
+                Color.Transparent,
+                pal.PrimaryHover,
+                0f);
+            sweep.SetBlendTriangularShape(0.5f);
+            e.Graphics.FillRectangle(sweep, _shimmerX, 0, 180, 4);
+        }
+
+        private void PaintShowroom(object? sender, PaintEventArgs e)
+        {
+            var rect = _showroomCard.ClientRectangle;
+            if (rect.Width <= 0 || rect.Height <= 0) return;
+
+            var pal = DriveNovaTheme.Palette;
+            DriveNovaTheme.PaintCarbonSurface(e.Graphics, rect, addCrimsonEdgeGlow: true);
+
+            // Right half showroom car photo with smooth crossfade
+            int imgBoxW = Math.Min(540, rect.Width / 2);
+            int imgBoxH = Math.Max(140, rect.Height - 28);
+            var imgRect = new Rectangle(rect.Width - imgBoxW - 22, (rect.Height - imgBoxH) / 2, imgBoxW, imgBoxH);
+
+            if (_fadeAlpha < 1f)
+            {
+                var prevImg = DriveNovaTheme.LoadAssetImage(_slides[_prevSlideIndex].ModelFile);
+                if (prevImg != null) DrawAlphaImage(e.Graphics, prevImg, imgRect, 1f - _fadeAlpha);
+            }
+            var curImg = DriveNovaTheme.LoadAssetImage(_slides[_slideIndex].ModelFile);
+            if (curImg != null) DrawAlphaImage(e.Graphics, curImg, imgRect, _fadeAlpha);
+
+            // Slide indicator dots
+            int dotX = 138;
+            int dotY = 241;
+            for (int i = 0; i < _slides.Length; i++)
+            {
+                bool active = i == _slideIndex;
+                int w = active ? 24 : 8;
+                using var b = new SolidBrush(active ? pal.PrimaryHover : Color.FromArgb(90, 255, 255, 255));
+                e.Graphics.FillRectangle(b, dotX, dotY, w, 6);
+                dotX += w + 7;
+            }
+        }
+
+        private static void DrawAlphaImage(Graphics g, Image img, Rectangle bounds, float alpha)
+        {
+            if (alpha <= 0.01f) return;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            float scale = Math.Min((float)bounds.Width / img.Width, (float)bounds.Height / img.Height);
+            int w = (int)(img.Width * scale);
+            int h = (int)(img.Height * scale);
+            var dst = new Rectangle(bounds.X + (bounds.Width - w) / 2, bounds.Y + (bounds.Height - h) / 2, w, h);
+
+            using var ia = new ImageAttributes();
+            var cm = new ColorMatrix { Matrix33 = Math.Clamp(alpha, 0f, 1f) };
+            ia.SetColorMatrix(cm, ColorMatrixFlag.Default, ColorAdjustType.Bitmap);
+            g.DrawImage(img, dst, 0, 0, img.Width, img.Height, GraphicsUnit.Pixel, ia);
         }
 
         private void OnThemeChanged(object? sender, EventArgs e) => ApplyTheme();
@@ -153,8 +310,15 @@ namespace RentACar.UI.Controls
             BackColor = DriveNovaTheme.CanvasColor;
             DriveNovaTheme.StyleGoldPrimaryButton(_btnBrowseFleet);
             DriveNovaTheme.StyleSecondaryButton(_btnNewRental);
-            DriveNovaTheme.ApplyRoundedRegion(_btnBrowseFleet, 20);
-            DriveNovaTheme.ApplyRoundedRegion(_btnNewRental, 20);
+            DriveNovaTheme.StyleSecondaryButton(_btnPrevSlide);
+            DriveNovaTheme.StyleSecondaryButton(_btnNextSlide);
+            DriveNovaTheme.ApplyRoundedRegion(_btnBrowseFleet, 21);
+            DriveNovaTheme.ApplyRoundedRegion(_btnNewRental, 21);
+            DriveNovaTheme.ApplyRoundedRegion(_btnPrevSlide, 17);
+            DriveNovaTheme.ApplyRoundedRegion(_btnNextSlide, 17);
+
+            _lblShowroomTitle.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;
+            _lblCarPrice.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;
 
             _cardTotal.ApplyTheme();
             _cardAvailable.ApplyTheme();
@@ -162,6 +326,7 @@ namespace RentACar.UI.Controls
             _cardRevenue.ApplyTheme();
             _cardOverdue.ApplyTheme();
             _heroPanel.Invalidate();
+            _showroomCard.Invalidate();
         }
 
         private void OnLangChanged(object? sender, EventArgs e)
@@ -177,6 +342,8 @@ namespace RentACar.UI.Controls
             _lblHeroSub.Text = lm.Get("Page_Dashboard_Sub");
             _btnBrowseFleet.Text = lm.Get("Menu_Fleet");
             _btnNewRental.Text = lm.Get("Menu_NewRental");
+            _lblShowroomTitle.Text = lm.Get("Dash_ShowroomTitle");
+            _lblShowroomSub.Text = lm.Get("Dash_ShowroomSub");
             _cardTotal.SetTitle(lm.Get("Dash_TotalFleet"));
             _cardAvailable.SetTitle(lm.Get("Dash_Available"));
             _cardRented.SetTitle(lm.Get("Dash_Rented"));
@@ -189,16 +356,16 @@ namespace RentACar.UI.Controls
             try
             {
                 var summary = await _services.CreateDashboardService().GetSummaryAsync();
-                await Task.WhenAll(
-                    _cardTotal.AnimateIntAsync(summary.TotalVehicles),
-                    _cardAvailable.AnimateIntAsync(summary.AvailableVehicles),
-                    _cardRented.AnimateIntAsync(summary.RentedVehicles),
-                    _cardRevenue.AnimateCurrencyAsync(summary.MonthRevenue),
-                    _cardOverdue.AnimateIntAsync(summary.OverdueRentalsCount));
+                int total = Math.Max(1, summary.TotalVehicles);
+                _cardTotal.AnimateInt(summary.TotalVehicles, 1f);
+                _cardAvailable.AnimateInt(summary.AvailableVehicles, summary.AvailableVehicles / (float)total);
+                _cardRented.AnimateInt(summary.RentedVehicles, summary.RentedVehicles / (float)total);
+                _cardRevenue.AnimateCurrency(summary.MonthRevenue, 0.85f);
+                _cardOverdue.AnimateInt(summary.OverdueRentalsCount, Math.Min(1f, summary.OverdueRentalsCount / 5f));
             }
             catch
             {
-                // Keep UI responsive if DB is temporarily unreachable
+                // Keep UI responsive
             }
         }
 
@@ -206,6 +373,8 @@ namespace RentACar.UI.Controls
         {
             if (disposing)
             {
+                _shimmerTimer.Dispose();
+                _carouselTimer.Dispose();
                 LanguageManager.Instance.LanguageChanged -= OnLangChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }
@@ -217,6 +386,7 @@ namespace RentACar.UI.Controls
             private readonly Func<Color> _accentSelector;
             private readonly LabelControl _lblTitle;
             private readonly LabelControl _lblValue;
+            private float _barProgress;
 
             public KpiCard(Func<Color> accentSelector)
             {
@@ -227,7 +397,7 @@ namespace RentACar.UI.Controls
 
                 _lblTitle = new LabelControl
                 {
-                    Location = new Point(18, 22),
+                    Location = new Point(18, 20),
                     AutoSizeMode = LabelAutoSizeMode.None,
                     Size = new Size(170, 22)
                 };
@@ -236,7 +406,7 @@ namespace RentACar.UI.Controls
                 _lblValue = new LabelControl
                 {
                     Text = "0",
-                    Location = new Point(18, 56),
+                    Location = new Point(18, 52),
                     AutoSizeMode = LabelAutoSizeMode.None,
                     Size = new Size(170, 48)
                 };
@@ -252,10 +422,7 @@ namespace RentACar.UI.Controls
             {
                 BackColor = DriveNovaTheme.SurfaceColor;
                 _lblTitle.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
-                var acc = _accentSelector();
-                _lblValue.Appearance.ForeColor = (acc == DriveNovaTheme.Palette.Accent && !DriveNovaTheme.IsDark)
-                    ? DriveNovaTheme.Palette.Primary
-                    : acc;
+                _lblValue.Appearance.ForeColor = DriveNovaTheme.IsDark ? Color.White : _accentSelector();
                 Invalidate();
             }
 
@@ -263,33 +430,39 @@ namespace RentACar.UI.Controls
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 var acc = _accentSelector();
-                using var barBrush = new SolidBrush(acc);
-                e.Graphics.FillRectangle(barBrush, 0, 0, Width, 5);
                 using var borderPen = new Pen(DriveNovaTheme.BorderColor, 1f);
                 e.Graphics.DrawRectangle(borderPen, 0, 0, Width - 1, Height - 1);
+
+                // Bottom animated crimson/status bar
+                int trackY = Height - 8;
+                using var trackBrush = new SolidBrush(Color.FromArgb(35, acc));
+                e.Graphics.FillRectangle(trackBrush, 16, trackY, Width - 32, 4);
+                int fillW = (int)((Width - 32) * Math.Clamp(_barProgress, 0.05f, 1f));
+                using var fillBrush = new SolidBrush(acc);
+                e.Graphics.FillRectangle(fillBrush, 16, trackY, fillW, 4);
             }
 
             public void SetTitle(string title) => _lblTitle.Text = title;
 
-            public async Task AnimateIntAsync(int target)
+            public void AnimateInt(int target, float ratio)
             {
-                const int steps = 12;
-                for (int i = 1; i <= steps; i++)
+                MotionHelper.Animate(this, 520, p =>
                 {
-                    _lblValue.Text = ((int)Math.Round(target * (i / (double)steps))).ToString("N0", LanguageManager.Instance.CurrentCulture);
-                    await Task.Delay(16);
-                }
+                    _lblValue.Text = ((int)Math.Round(target * p)).ToString("N0", LanguageManager.Instance.CurrentCulture);
+                    _barProgress = ratio * p;
+                    Invalidate();
+                });
             }
 
-            public async Task AnimateCurrencyAsync(decimal target)
+            public void AnimateCurrency(decimal target, float ratio)
             {
-                const int steps = 12;
-                for (int i = 1; i <= steps; i++)
+                MotionHelper.Animate(this, 600, p =>
                 {
-                    decimal val = target * (i / (decimal)steps);
+                    decimal val = target * (decimal)p;
                     _lblValue.Text = $"₺{val:N0}";
-                    await Task.Delay(16);
-                }
+                    _barProgress = ratio * p;
+                    Invalidate();
+                });
             }
         }
     }

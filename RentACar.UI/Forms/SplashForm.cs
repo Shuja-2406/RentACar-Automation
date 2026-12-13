@@ -12,59 +12,60 @@ namespace RentACar.UI.Forms
         private readonly LabelControl _lblStatus;
         private readonly System.Windows.Forms.Timer _animTimer;
         private int _progressWidth;
+        private float _shimmerX = -120f;
 
         public SplashForm()
         {
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
-            Size = new Size(540, 310);
+            Size = new Size(560, 320);
             DoubleBuffered = true;
             Opacity = 0;
 
             var lblBrand = new LabelControl
             {
                 Text = "DRIVENOVA",
-                Location = new Point(44, 68),
+                Location = new Point(44, 66),
                 AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(450, 56)
+                Size = new Size(460, 58)
             };
-            lblBrand.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 34f, FontStyle.Bold);
-            lblBrand.Appearance.ForeColor = DriveNovaTheme.AccentGold;
+            lblBrand.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 36f, FontStyle.Bold);
+            lblBrand.Appearance.ForeColor = Color.White;
             lblBrand.Appearance.BackColor = Color.Transparent;
 
             var lblTag = new LabelControl
             {
-                Text = "RENT A CAR AUTOMATION",
-                Location = new Point(46, 126),
+                Text = "LUXURY FLEET & RENT A CAR AUTOMATION",
+                Location = new Point(46, 128),
                 AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(450, 28)
+                Size = new Size(460, 26)
             };
-            lblTag.Appearance.Font = new Font("Bahnschrift Light Condensed", 15f, FontStyle.Regular);
-            lblTag.Appearance.ForeColor = Color.White;
+            lblTag.Appearance.Font = new Font("Bahnschrift Light Condensed", 14f, FontStyle.Bold);
+            lblTag.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;
             lblTag.Appearance.BackColor = Color.Transparent;
 
             _lblStatus = new LabelControl
             {
                 Text = LanguageManager.Instance.Get("Splash_Loading"),
-                Location = new Point(46, 224),
+                Location = new Point(46, 232),
                 AutoSizeMode = LabelAutoSizeMode.None,
-                Size = new Size(450, 22)
+                Size = new Size(460, 22)
             };
             _lblStatus.Appearance.Font = new Font("Segoe UI", 9.5f);
-            _lblStatus.Appearance.ForeColor = Color.FromArgb(215, 205, 235);
+            _lblStatus.Appearance.ForeColor = Color.FromArgb(180, 188, 204);
             _lblStatus.Appearance.BackColor = Color.Transparent;
 
             _progressTrack = new Panel
             {
-                Location = new Point(46, 254),
-                Size = new Size(448, 5),
-                BackColor = Color.FromArgb(70, 255, 255, 255)
+                Location = new Point(46, 264),
+                Size = new Size(468, 5),
+                BackColor = Color.FromArgb(45, 255, 255, 255)
             };
             _progressFill = new Panel
             {
                 Location = new Point(0, 0),
                 Size = new Size(0, 5),
-                BackColor = DriveNovaTheme.AccentGold
+                BackColor = DriveNovaTheme.Palette.Primary
             };
             _progressTrack.Controls.Add(_progressFill);
 
@@ -74,11 +75,14 @@ namespace RentACar.UI.Forms
             _animTimer.Tick += (_, _) =>
             {
                 if (Opacity < 1.0) Opacity = Math.Min(1.0, Opacity + 0.08);
-                if (_progressWidth < 430)
+                if (_progressWidth < 452)
                 {
-                    _progressWidth += 7;
-                    _progressFill.Width = Math.Min(448, _progressWidth);
+                    _progressWidth += 8;
+                    _progressFill.Width = Math.Min(468, _progressWidth);
                 }
+                _shimmerX += 14f;
+                if (_shimmerX > Width + 120) _shimmerX = -120f;
+                Invalidate(new Rectangle(0, 0, Width, 6));
             };
             _animTimer.Start();
         }
@@ -86,9 +90,19 @@ namespace RentACar.UI.Forms
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            using var brush = new LinearGradientBrush(
-                ClientRectangle, DriveNovaTheme.DeepPurple, DriveNovaTheme.PrimaryPurple, 135f);
-            e.Graphics.FillRectangle(brush, ClientRectangle);
+            DriveNovaTheme.PaintCarbonSurface(e.Graphics, ClientRectangle, addCrimsonEdgeGlow: true);
+
+            // Animated royal-red racing light sweep across the top edge
+            using var sweep = new LinearGradientBrush(
+                new RectangleF(_shimmerX, 0, 140, 4),
+                Color.Transparent,
+                DriveNovaTheme.Palette.PrimaryHover,
+                0f);
+            sweep.SetBlendTriangularShape(0.5f);
+            e.Graphics.FillRectangle(sweep, _shimmerX, 0, 140, 4);
+
+            using var pen = new Pen(Color.FromArgb(80, DriveNovaTheme.Palette.Primary), 1f);
+            e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
         }
 
         public async Task CloseSmoothlyAsync()
@@ -99,7 +113,7 @@ namespace RentACar.UI.Forms
             while (Opacity > 0.05)
             {
                 Opacity -= 0.1;
-                await Task.Delay(15);
+                await Task.Delay(14);
             }
             Close();
         }

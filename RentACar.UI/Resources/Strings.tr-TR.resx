@@ -58,11 +58,13 @@
   <data name="Btn_Rent" xml:space="preserve"><value>HEMEN KİRALA</value></data>
   <data name="Btn_ToggleBlacklist" xml:space="preserve"><value>Kara liste aç/kapat</value></data>
   <data name="Btn_ToggleActive" xml:space="preserve"><value>Aktif / Pasif yap</value></data>
+  <data name="Theme_CarbonRed" xml:space="preserve"><value>Karbon Fiber &amp; Kraliyet Kırmızısı</value></data>
   <data name="Theme_Royal" xml:space="preserve"><value>Kraliyet Moru &amp; Altın</value></data>
   <data name="Theme_Midnight" xml:space="preserve"><value>Gece Mavisi &amp; Amber</value></data>
   <data name="Theme_Emerald" xml:space="preserve"><value>Zümrüt Yeşili &amp; Sarı</value></data>
-  <data name="Theme_Crimson" xml:space="preserve"><value>Kızıl &amp; Şampanya</value></data>
   <data name="Theme_DarkMode" xml:space="preserve"><value>Karanlık mod</value></data>
+  <data name="Dash_ShowroomTitle" xml:space="preserve"><value>ÖNE ÇIKAN SHOWROOM KOLEKSİYONU</value></data>
+  <data name="Dash_ShowroomSub" xml:space="preserve"><value>Filonuzdan otomatik dönen seçkin modeller — tümünü görmek için tıklayın</value></data>
   <data name="Search_Placeholder" xml:space="preserve"><value>Plaka, marka, model veya şube ara...</value></data>
   <data name="Fleet_All" xml:space="preserve"><value>Tümü</value></data>
   <data name="Fleet_Automatic" xml:space="preserve"><value>Sadece otomatik</value></data>

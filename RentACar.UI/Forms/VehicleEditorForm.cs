@@ -177,6 +177,7 @@ namespace RentACar.UI.Forms
             };
 
             Load += async (_, _) => await PopulateLookupsAsync();
+            MotionHelper.FadeIn(this, 200);
         }
 
         private async Task PopulateLookupsAsync()

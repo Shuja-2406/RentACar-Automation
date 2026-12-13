@@ -128,6 +128,7 @@ namespace RentACar.UI.Forms
             _rgType.SelectedIndexChanged += (_, _) => UpdateCorpVisibility();
             PopulateExisting();
             UpdateCorpVisibility();
+            MotionHelper.FadeIn(this, 200);
         }
 
         private void PopulateExisting()

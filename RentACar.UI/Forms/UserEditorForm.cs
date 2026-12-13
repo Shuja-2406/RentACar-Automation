@@ -61,6 +61,7 @@ namespace RentACar.UI.Forms
             AddRequired(_txtUsername);
             AddRequired(_txtFullName);
             AddRequired(_txtPassword);
+            MotionHelper.FadeIn(this, 200);
         }
 
         private TextEdit AddField(string label, int x, int y)
