@@ -73,13 +73,13 @@ namespace RentACar.UI.Theming
             Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             Height = 32;
             Margin = new Padding(0, 0, 8, 0);
-            BackColor = Color.Transparent;
             SetStyle(
                 ControlStyles.AllPaintingInWmPaint |
                 ControlStyles.UserPaint |
                 ControlStyles.OptimizedDoubleBuffer |
                 ControlStyles.SupportsTransparentBackColor,
                 true);
+            BackColor = Color.Transparent;
 
             _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
             _animTimer.Tick += (_, _) =>

@@ -64,7 +64,18 @@ namespace RentACar.UI
             if (login.ShowDialog() != DialogResult.OK || login.AuthenticatedUser == null)
                 return;
 
-            Application.Run(new MainForm(services, login.AuthenticatedUser));
+            try
+            {
+                Application.Run(new MainForm(services, login.AuthenticatedUser));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Startup error:\n{ex.Message}",
+                    "DriveNova",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 }

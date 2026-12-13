@@ -143,8 +143,8 @@ namespace RentACar.UI.Controls
                 Dock = DockStyle.Top;
                 Height = 30;
                 DoubleBuffered = true;
-                BackColor = Color.Transparent;
                 SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
+                BackColor = Color.Transparent;
                 Font = new Font("Segoe UI", 7.8f, FontStyle.Bold);
             }
 
@@ -194,14 +194,13 @@ namespace RentACar.UI.Controls
                 Height = 42;
                 Cursor = Cursors.Hand;
                 DoubleBuffered = true;
-                BackColor = Color.Transparent;
-                Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
                 SetStyle(
                     ControlStyles.AllPaintingInWmPaint |
                     ControlStyles.UserPaint |
                     ControlStyles.OptimizedDoubleBuffer |
                     ControlStyles.SupportsTransparentBackColor,
                     true);
+                BackColor = Color.Transparent;
 
                 _animTimer = new System.Windows.Forms.Timer { Interval = 15 };
                 _animTimer.Tick += (_, _) =>
