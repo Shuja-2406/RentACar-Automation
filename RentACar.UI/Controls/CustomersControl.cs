@@ -13,7 +13,7 @@ namespace RentACar.UI.Controls
     public class CustomersControl : BaseCrudControl
     {
         private readonly AppServices _services;
-        private readonly SimpleButton _btnBlacklist;
+        private readonly DriveButton _btnBlacklist;
         private readonly GridView _detailView;
 
         protected override string TitleKey => "Menu_Customers";
@@ -23,7 +23,7 @@ namespace RentACar.UI.Controls
         {
             _services = services;
 
-            _btnBlacklist = MakeToolButton("svgimages/icon builder/actions_warning.svg");
+            _btnBlacklist = MakeToolButton("svgimages/scheduling/delete.svg");
             _btnBlacklist.Width = 156;
             _btnBlacklist.Click += async (_, _) => await RunSafeAsync(ToggleBlacklistAsync);
             RightActionsPanel.Controls.Add(_btnBlacklist);
@@ -119,8 +119,7 @@ namespace RentACar.UI.Controls
         protected override void ApplyCrudTheme()
         {
             base.ApplyCrudTheme();
-            if (_btnBlacklist != null)
-                DriveNovaTheme.StyleSecondaryButton(_btnBlacklist);
+            _btnBlacklist?.Invalidate();
         }
 
         public override void ApplyLanguage()

@@ -16,7 +16,7 @@ namespace RentACar.UI.Forms
         private readonly TextEdit _txtPassword;
         private readonly ComboBoxEdit _cmbRole;
         private readonly DXValidationProvider _validator;
-        private readonly SimpleButton _btnSave;
+        private readonly DriveButton _btnSave;
 
         public UserEditorForm(IAuthService authService)
         {
@@ -46,14 +46,10 @@ namespace RentACar.UI.Forms
             _cmbRole.Properties.Items.Add(new RoleItem(UserRole.Admin, UserRole.Admin.Translate()));
             _cmbRole.SelectedIndex = 0;
 
-            _btnSave = new SimpleButton { Location = new Point(246, 276), Size = new Size(130, 38), Text = lm.Get("Btn_Save") };
-            DriveNovaTheme.StyleGoldPrimaryButton(_btnSave);
-            DriveNovaTheme.ApplyRoundedRegion(_btnSave, 19);
+            _btnSave = new DriveButton { Location = new Point(246, 276), Size = new Size(130, 38), CornerRadius = 19, ButtonStyle = DriveButtonStyle.Primary, Text = lm.Get("Btn_Save") };
             _btnSave.Click += async (_, _) => await SaveAsync();
 
-            var btnCancel = new SimpleButton { Location = new Point(112, 276), Size = new Size(122, 38), Text = lm.Get("Btn_Cancel") };
-            DriveNovaTheme.StyleSecondaryButton(btnCancel);
-            DriveNovaTheme.ApplyRoundedRegion(btnCancel, 19);
+            var btnCancel = new DriveButton { Location = new Point(112, 276), Size = new Size(122, 38), CornerRadius = 19, ButtonStyle = DriveButtonStyle.Secondary, Text = lm.Get("Btn_Cancel") };
             btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[] { lblRole, _cmbRole, _btnSave, btnCancel });

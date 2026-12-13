@@ -13,7 +13,7 @@ namespace RentACar.UI.Controls
     {
         private readonly AppServices _services;
         private readonly int _currentUserId;
-        private readonly SimpleButton _btnToggleActive;
+        private readonly DriveButton _btnToggleActive;
 
         protected override string TitleKey => "Menu_Users";
         protected override string SubtitleKey => "Page_Users_Sub";
@@ -26,7 +26,7 @@ namespace RentACar.UI.Controls
             BtnEdit.Visible = false;
             BtnDelete.Visible = false;
 
-            _btnToggleActive = MakeToolButton("svgimages/icon builder/actions_check.svg");
+            _btnToggleActive = MakeToolButton("svgimages/dashboards/automaticupdates.svg");
             _btnToggleActive.Width = 178;
             _btnToggleActive.Click += async (_, _) => await RunSafeAsync(ToggleActiveAsync);
             RightActionsPanel.Controls.Add(_btnToggleActive);
@@ -66,8 +66,7 @@ namespace RentACar.UI.Controls
         protected override void ApplyCrudTheme()
         {
             base.ApplyCrudTheme();
-            if (_btnToggleActive != null)
-                DriveNovaTheme.StyleSecondaryButton(_btnToggleActive);
+            _btnToggleActive?.Invalidate();
         }
 
         public override void ApplyLanguage()

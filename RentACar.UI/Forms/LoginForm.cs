@@ -23,9 +23,9 @@ namespace RentACar.UI.Forms
         private readonly LabelControl _lblError;
         private readonly TextEdit _txtUsername;
         private readonly ButtonEdit _txtPassword;
-        private readonly SimpleButton _btnSignIn;
-        private readonly SimpleButton _btnLang;
-        private readonly SimpleButton _btnClose;
+        private readonly DriveButton _btnSignIn;
+        private readonly DriveButton _btnLang;
+        private readonly DriveButton _btnClose;
         private bool _showPassword;
 
         public User? AuthenticatedUser { get; private set; }
@@ -84,22 +84,24 @@ namespace RentACar.UI.Forms
 
             _heroPanel.Controls.AddRange(new Control[] { _lblBrand, _lblHeadline, _lblSubtitle });
 
-            _btnLang = new SimpleButton
+            _btnLang = new DriveButton
             {
                 Location = new Point(764, 18),
                 Size = new Size(94, 32),
+                CornerRadius = 10,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Text = "Türkçe"
             };
-            StyleFlatTopButton(_btnLang);
             _btnLang.Click += (_, _) => LanguageManager.Instance.ToggleLanguage();
 
-            _btnClose = new SimpleButton
+            _btnClose = new DriveButton
             {
                 Location = new Point(868, 18),
                 Size = new Size(38, 32),
+                CornerRadius = 10,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Text = "✕"
             };
-            StyleFlatTopButton(_btnClose);
             _btnClose.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
 
             _lblWelcome = new LabelControl
@@ -163,16 +165,24 @@ namespace RentACar.UI.Forms
             _lblError.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
             _lblError.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-            _btnSignIn = new SimpleButton
+            _btnSignIn = new DriveButton
             {
                 Location = new Point(530, 398),
-                Size = new Size(358, 46)
+                Size = new Size(358, 46),
+                CornerRadius = 23,
+                ButtonStyle = DriveButtonStyle.Primary
             };
-            DriveNovaTheme.StyleGoldPrimaryButton(_btnSignIn);
-            DriveNovaTheme.ApplyRoundedRegion(_btnSignIn, 23);
             _btnSignIn.Click += async (_, _) => await AttemptLoginAsync();
 
-            AcceptButton = _btnSignIn;
+            KeyPreview = true;
+            KeyDown += async (_, e) =>
+            {
+                if (e.KeyCode == Keys.Enter && _btnSignIn.Enabled)
+                {
+                    e.Handled = true;
+                    await AttemptLoginAsync();
+                }
+            };
 
             Controls.AddRange(new Control[]
             {

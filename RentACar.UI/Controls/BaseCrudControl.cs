@@ -16,11 +16,11 @@ namespace RentACar.UI.Controls
         protected readonly Panel ToolbarPanel;
         protected readonly FlowLayoutPanel LeftActionsPanel;
         protected readonly FlowLayoutPanel RightActionsPanel;
-        protected readonly SimpleButton BtnAdd;
-        protected readonly SimpleButton BtnEdit;
-        protected readonly SimpleButton BtnDelete;
-        protected readonly SimpleButton BtnRefresh;
-        protected readonly SimpleButton BtnExport;
+        protected readonly DriveButton BtnAdd;
+        protected readonly DriveButton BtnEdit;
+        protected readonly DriveButton BtnDelete;
+        protected readonly DriveButton BtnRefresh;
+        protected readonly DriveButton BtnExport;
 
         protected readonly GridControl Grid;
         protected readonly GridView MainGridView;
@@ -70,10 +70,10 @@ namespace RentACar.UI.Controls
                 FlowDirection = FlowDirection.RightToLeft
             };
 
-            BtnAdd = MakeToolButton("svgimages/icon builder/actions_add.svg", isPrimary: true);
-            BtnEdit = MakeToolButton("svgimages/icon builder/actions_edit.svg");
-            BtnDelete = MakeToolButton("svgimages/icon builder/actions_delete.svg");
-            BtnRefresh = MakeToolButton("svgimages/icon builder/actions_refresh.svg");
+            BtnAdd = MakeToolButton("svgimages/dashboards/addcalculatedfield.svg", isPrimary: true);
+            BtnEdit = MakeToolButton("svgimages/dashboards/changechartseriestype.svg");
+            BtnDelete = MakeToolButton("svgimages/scheduling/delete.svg");
+            BtnRefresh = MakeToolButton("svgimages/dashboards/automaticupdates.svg");
             BtnExport = MakeToolButton("svgimages/export/exporttoxlsx.svg");
 
             BtnAdd.Click += async (_, _) => await RunSafeAsync(OnAddAsync);
@@ -110,26 +110,16 @@ namespace RentACar.UI.Controls
             ApplyCrudTheme();
         }
 
-        protected SimpleButton MakeToolButton(string svgUri, bool isPrimary = false)
+        protected DriveButton MakeToolButton(string svgUri, bool isPrimary = false)
         {
-            var btn = new SimpleButton
+            return new DriveButton
             {
-                Size = new Size(106, 34),
+                Size = new Size(108, 36),
+                CornerRadius = 10,
+                ButtonStyle = isPrimary ? DriveButtonStyle.Primary : DriveButtonStyle.Secondary,
+                SvgIcon = DriveNovaTheme.GetSvg(svgUri),
                 Margin = new Padding(0, 0, 8, 0)
             };
-            var svg = DriveNovaTheme.GetSvg(svgUri);
-            if (svg != null)
-            {
-                btn.ImageOptions.SvgImage = svg;
-                btn.ImageOptions.SvgImageSize = new Size(16, 16);
-            }
-            if (isPrimary)
-                DriveNovaTheme.StyleGoldPrimaryButton(btn);
-            else
-                DriveNovaTheme.StyleSecondaryButton(btn);
-
-            btn.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(btn, 8);
-            return btn;
         }
 
         private void OnLanguageChanged(object? sender, EventArgs e) => ApplyLanguage();
@@ -140,11 +130,11 @@ namespace RentACar.UI.Controls
             BackColor = DriveNovaTheme.CanvasColor;
             TitleLabel.Appearance.ForeColor = DriveNovaTheme.IsDark ? Color.White : DriveNovaTheme.Palette.PrimaryDeep;
             SubtitleLabel.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
-            DriveNovaTheme.StyleGoldPrimaryButton(BtnAdd);
-            DriveNovaTheme.StyleSecondaryButton(BtnEdit);
-            DriveNovaTheme.StyleSecondaryButton(BtnDelete);
-            DriveNovaTheme.StyleSecondaryButton(BtnRefresh);
-            DriveNovaTheme.StyleSecondaryButton(BtnExport);
+            BtnAdd.Invalidate();
+            BtnEdit.Invalidate();
+            BtnDelete.Invalidate();
+            BtnRefresh.Invalidate();
+            BtnExport.Invalidate();
         }
 
         public virtual void ApplyLanguage()

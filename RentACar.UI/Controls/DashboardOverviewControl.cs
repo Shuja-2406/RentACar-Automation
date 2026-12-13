@@ -17,8 +17,8 @@ namespace RentACar.UI.Controls
         private readonly BufferedPanel _heroPanel;
         private readonly LabelControl _lblWelcome;
         private readonly LabelControl _lblHeroSub;
-        private readonly SimpleButton _btnBrowseFleet;
-        private readonly SimpleButton _btnNewRental;
+        private readonly DriveButton _btnBrowseFleet;
+        private readonly DriveButton _btnNewRental;
         private readonly System.Windows.Forms.Timer _shimmerTimer;
         private float _shimmerX = -180f;
 
@@ -36,8 +36,8 @@ namespace RentACar.UI.Controls
         private readonly LabelControl _lblCarName;
         private readonly LabelControl _lblCarMeta;
         private readonly LabelControl _lblCarPrice;
-        private readonly SimpleButton _btnPrevSlide;
-        private readonly SimpleButton _btnNextSlide;
+        private readonly DriveButton _btnPrevSlide;
+        private readonly DriveButton _btnNextSlide;
         private readonly System.Windows.Forms.Timer _carouselTimer;
         private int _slideIndex;
         private int _prevSlideIndex;
@@ -93,12 +93,10 @@ namespace RentACar.UI.Controls
             _lblHeroSub.Appearance.BackColor = Color.Transparent;
             _lblHeroSub.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
 
-            _btnBrowseFleet = new SimpleButton { Location = new Point(32, 128), Size = new Size(190, 42) };
-            _btnBrowseFleet.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
+            _btnBrowseFleet = new DriveButton { Location = new Point(32, 128), Size = new Size(192, 42), CornerRadius = 21, ButtonStyle = DriveButtonStyle.Primary };
             _btnBrowseFleet.Click += (_, _) => _navigate("fleet");
 
-            _btnNewRental = new SimpleButton { Location = new Point(236, 128), Size = new Size(182, 42) };
-            _btnNewRental.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
+            _btnNewRental = new DriveButton { Location = new Point(236, 128), Size = new Size(182, 42), CornerRadius = 21, ButtonStyle = DriveButtonStyle.Ghost };
             _btnNewRental.Click += (_, _) => _navigate("new_rental");
 
             _heroPanel.Controls.AddRange(new Control[] { _lblWelcome, _lblHeroSub, _btnBrowseFleet, _btnNewRental });
@@ -157,8 +155,8 @@ namespace RentACar.UI.Controls
             _lblShowroomSub.Appearance.ForeColor = Color.FromArgb(152, 162, 182);
             _lblShowroomSub.Appearance.BackColor = Color.Transparent;
 
-            _btnPrevSlide = new SimpleButton { Location = new Point(30, 234), Size = new Size(42, 34), Text = "◀" };
-            _btnNextSlide = new SimpleButton { Location = new Point(80, 234), Size = new Size(42, 34), Text = "▶" };
+            _btnPrevSlide = new DriveButton { Location = new Point(30, 234), Size = new Size(42, 34), CornerRadius = 17, ButtonStyle = DriveButtonStyle.Ghost, Text = "◀" };
+            _btnNextSlide = new DriveButton { Location = new Point(80, 234), Size = new Size(42, 34), CornerRadius = 17, ButtonStyle = DriveButtonStyle.Ghost, Text = "▶" };
             _btnPrevSlide.Click += (_, _) => AdvanceSlide(-1);
             _btnNextSlide.Click += (_, _) => AdvanceSlide(+1);
 
@@ -307,14 +305,10 @@ namespace RentACar.UI.Controls
         private void ApplyTheme()
         {
             BackColor = DriveNovaTheme.CanvasColor;
-            DriveNovaTheme.StyleGoldPrimaryButton(_btnBrowseFleet);
-            DriveNovaTheme.StyleSecondaryButton(_btnNewRental);
-            DriveNovaTheme.StyleSecondaryButton(_btnPrevSlide);
-            DriveNovaTheme.StyleSecondaryButton(_btnNextSlide);
-            DriveNovaTheme.ApplyRoundedRegion(_btnBrowseFleet, 21);
-            DriveNovaTheme.ApplyRoundedRegion(_btnNewRental, 21);
-            DriveNovaTheme.ApplyRoundedRegion(_btnPrevSlide, 17);
-            DriveNovaTheme.ApplyRoundedRegion(_btnNextSlide, 17);
+            _btnBrowseFleet.Invalidate();
+            _btnNewRental.Invalidate();
+            _btnPrevSlide.Invalidate();
+            _btnNextSlide.Invalidate();
 
             _lblShowroomTitle.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;
             _lblCarPrice.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;

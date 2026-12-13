@@ -35,7 +35,7 @@ namespace RentACar.UI.Forms
         private readonly CheckEdit _chkAc;
         private readonly PictureEdit _picCar;
         private readonly DXValidationProvider _validator;
-        private readonly SimpleButton _btnSave;
+        private readonly DriveButton _btnSave;
 
         private List<CarModel> _allModels = new();
         private byte[]? _imageBytes;
@@ -81,22 +81,24 @@ namespace RentACar.UI.Forms
             _picCar.Properties.Appearance.Options.UseBackColor = true;
             _picCar.Image = VehicleImageResolver.Resolve(_vehicle);
 
-            var btnBrowse = new SimpleButton
+            var btnBrowse = new DriveButton
             {
                 Location = new Point(24, 208),
                 Size = new Size(165, 34),
+                CornerRadius = 10,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Text = lm.Get("Btn_Browse")
             };
-            DriveNovaTheme.StyleSecondaryButton(btnBrowse);
             btnBrowse.Click += (_, _) => ChoosePhoto();
 
-            var btnClear = new SimpleButton
+            var btnClear = new DriveButton
             {
                 Location = new Point(196, 208),
                 Size = new Size(88, 34),
+                CornerRadius = 10,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Text = lm.Get("Btn_Clear")
             };
-            DriveNovaTheme.StyleSecondaryButton(btnClear);
             btnClear.Click += (_, _) => { _imageBytes = null; _picCar.Image = null; };
 
             var lblSecComp = MakeSectionLabel(lm.Get("Edit_SectionCompliance"), 24, 262);
@@ -136,24 +138,24 @@ namespace RentACar.UI.Forms
             _spnPrice = AddSpinField(lm.Get("Col_DailyPrice"), 526, 390, 198, 100, 100_000, 2);
 
             // Bottom buttons
-            _btnSave = new SimpleButton
+            _btnSave = new DriveButton
             {
                 Location = new Point(594, 524),
                 Size = new Size(130, 40),
+                CornerRadius = 20,
+                ButtonStyle = DriveButtonStyle.Primary,
                 Text = lm.Get("Btn_Save")
             };
-            DriveNovaTheme.StyleGoldPrimaryButton(_btnSave);
-            DriveNovaTheme.ApplyRoundedRegion(_btnSave, 20);
             _btnSave.Click += async (_, _) => await SaveAsync();
 
-            var btnCancel = new SimpleButton
+            var btnCancel = new DriveButton
             {
                 Location = new Point(454, 524),
                 Size = new Size(126, 40),
+                CornerRadius = 20,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Text = lm.Get("Btn_Cancel")
             };
-            DriveNovaTheme.StyleSecondaryButton(btnCancel);
-            DriveNovaTheme.ApplyRoundedRegion(btnCancel, 20);
             btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[]

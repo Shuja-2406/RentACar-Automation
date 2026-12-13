@@ -29,7 +29,7 @@ namespace RentACar.UI.Forms
         private readonly TextEdit _txtCompany;
         private readonly TextEdit _txtTaxNo;
         private readonly DXValidationProvider _validator;
-        private readonly SimpleButton _btnSave;
+        private readonly DriveButton _btnSave;
 
         public CustomerEditorForm(ICustomerService service, Customer? existing = null)
         {
@@ -93,24 +93,24 @@ namespace RentACar.UI.Forms
                 Text = lm.Get("Col_Blacklisted")
             };
 
-            _btnSave = new SimpleButton
+            _btnSave = new DriveButton
             {
                 Location = new Point(470, 492),
                 Size = new Size(130, 40),
+                CornerRadius = 20,
+                ButtonStyle = DriveButtonStyle.Primary,
                 Text = lm.Get("Btn_Save")
             };
-            DriveNovaTheme.StyleGoldPrimaryButton(_btnSave);
-            DriveNovaTheme.ApplyRoundedRegion(_btnSave, 20);
             _btnSave.Click += async (_, _) => await SaveAsync();
 
-            var btnCancel = new SimpleButton
+            var btnCancel = new DriveButton
             {
                 Location = new Point(332, 492),
                 Size = new Size(126, 40),
+                CornerRadius = 20,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Text = lm.Get("Btn_Cancel")
             };
-            DriveNovaTheme.StyleSecondaryButton(btnCancel);
-            DriveNovaTheme.ApplyRoundedRegion(btnCancel, 20);
             btnCancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
 
             Controls.AddRange(new Control[]

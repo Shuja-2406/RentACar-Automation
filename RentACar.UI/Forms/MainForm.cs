@@ -1,8 +1,6 @@
 using DevExpress.Utils;
 using DevExpress.Utils.Animation;
-using DevExpress.Utils.Menu;
 using DevExpress.XtraBars.Alerter;
-using DevExpress.XtraBars.FluentDesignSystem;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
 using RentACar.Business.Services;
@@ -14,7 +12,7 @@ using RentACar.UI.Theming;
 
 namespace RentACar.UI.Forms
 {
-    public class MainForm : FluentDesignForm, ILocalizable
+    public class MainForm : XtraForm, ILocalizable
     {
         private readonly AppServices _services;
         private readonly User _currentUser;
@@ -44,24 +42,48 @@ namespace RentACar.UI.Forms
         // Always-visible sleek Top Command Bar
         private readonly BufferedPanel _commandBar;
         private readonly LabelControl _lblActiveSection;
-        private readonly DropDownButton _btnThemeMenu;
-        private readonly SimpleButton _btnLangToggle;
+        private readonly DriveButton _btnThemeMenu;
+        private readonly DriveButton _btnLangToggle;
+        private readonly DriveButton _btnFullscreen;
         private readonly LabelControl _lblUserPill;
+        private readonly ContextMenuStrip _themeContextMenu;
 
         private readonly NavigationFrame _navFrame;
         private readonly AlertControl _alertControl;
         private readonly Dictionary<string, NavigationPage> _pages = new();
         private string _activeKey = "dashboard";
+        private bool _isFullscreen;
+        private FormWindowState _prevWindowState = FormWindowState.Normal;
+        private Rectangle _prevBounds;
 
         public MainForm(AppServices services, User currentUser)
         {
             _services = services;
             _currentUser = currentUser;
 
+            // Native DevExpress XtraForm title bar with Minimize, Maximize, Close & Snap Layouts
+            FormBorderStyle = FormBorderStyle.Sizable;
+            ControlBox = true;
+            MinimizeBox = true;
+            MaximizeBox = true;
+            KeyPreview = true;
             Size = new Size(1420, 860);
             MinimumSize = new Size(1120, 700);
             StartPosition = FormStartPosition.CenterScreen;
-            EnableAcrylicAccent = true;
+
+            KeyDown += (_, e) =>
+            {
+                if (e.KeyCode == Keys.F11)
+                {
+                    ToggleFullscreen();
+                    e.Handled = true;
+                }
+                else if (e.KeyCode == Keys.Escape && _isFullscreen)
+                {
+                    ToggleFullscreen();
+                    e.Handled = true;
+                }
+            };
 
             _accordion = new AccordionControl
             {
@@ -88,7 +110,6 @@ namespace RentACar.UI.Forms
             _grpManagement = new AccordionControlElement { Style = ElementStyle.Group, Expanded = true };
             _grpInsights = new AccordionControlElement { Style = ElementStyle.Group, Expanded = true };
 
-            // All verified DevExpress 26.1 SVG icons
             _navDashboard = MakeNavItem("dashboard", "svgimages/business%20objects/bo_dashboard.svg");
             _navNewRental = MakeNavItem("new_rental", "svgimages/dashboards/addcalculatedfield.svg");
             _navReturns = MakeNavItem("returns", "svgimages/dashboards/automaticupdates.svg");
@@ -112,7 +133,7 @@ namespace RentACar.UI.Forms
             _accordion.Elements.AddRange(new[] { _grpOperations, _grpManagement, _grpInsights });
 
             // Always-visible sleek top command bar
-            _commandBar = new BufferedPanel { Dock = DockStyle.Top, Height = 52, Padding = new Padding(24, 9, 24, 9) };
+            _commandBar = new BufferedPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(24, 9, 20, 9) };
             _commandBar.Paint += (_, e) =>
             {
                 using var bg = new SolidBrush(DriveNovaTheme.SurfaceColor);
@@ -125,7 +146,7 @@ namespace RentACar.UI.Forms
             {
                 Dock = DockStyle.Left,
                 AutoSizeMode = LabelAutoSizeMode.Horizontal,
-                Padding = new Padding(0, 5, 0, 0)
+                Padding = new Padding(0, 7, 0, 0)
             };
             _lblActiveSection.Appearance.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
             _lblActiveSection.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
@@ -139,30 +160,54 @@ namespace RentACar.UI.Forms
                 BackColor = Color.Transparent
             };
 
+            _btnFullscreen = new DriveButton
+            {
+                Size = new Size(40, 34),
+                CornerRadius = 9,
+                ButtonStyle = DriveButtonStyle.Secondary,
+                Text = "⛶",
+                Margin = new Padding(8, 0, 0, 0)
+            };
+            _btnFullscreen.Click += (_, _) => ToggleFullscreen();
+
             _lblUserPill = new LabelControl
             {
                 AutoSizeMode = LabelAutoSizeMode.Horizontal,
-                Padding = new Padding(12, 7, 12, 7),
+                Padding = new Padding(10, 8, 10, 6),
                 Margin = new Padding(8, 0, 0, 0),
                 Text = $"{_currentUser.FullName} · {_currentUser.Role}"
             };
             _lblUserPill.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
 
-            _btnThemeMenu = new DropDownButton
+            _themeContextMenu = new ContextMenuStrip
             {
-                Size = new Size(124, 32),
-                Margin = new Padding(8, 0, 0, 0),
-                DropDownArrowStyle = DropDownArrowStyle.Show
+                ShowImageMargin = false,
+                Font = new Font("Segoe UI", 9.5f)
             };
-            _btnThemeMenu.DropDownControl = BuildThemeMenu();
 
-            _btnLangToggle = new SimpleButton
+            _btnThemeMenu = new DriveButton
             {
-                Size = new Size(96, 32),
+                Size = new Size(124, 34),
+                CornerRadius = 9,
+                ButtonStyle = DriveButtonStyle.Secondary,
+                Margin = new Padding(8, 0, 0, 0)
+            };
+            _btnThemeMenu.Click += (_, _) =>
+            {
+                PopulateThemeMenu();
+                _themeContextMenu.Show(_btnThemeMenu, new Point(0, _btnThemeMenu.Height + 2));
+            };
+
+            _btnLangToggle = new DriveButton
+            {
+                Size = new Size(96, 34),
+                CornerRadius = 9,
+                ButtonStyle = DriveButtonStyle.Secondary,
                 Margin = new Padding(8, 0, 0, 0)
             };
             _btnLangToggle.Click += (_, _) => LanguageManager.Instance.ToggleLanguage();
 
+            rightBar.Controls.Add(_btnFullscreen);
             rightBar.Controls.Add(_lblUserPill);
             rightBar.Controls.Add(_btnThemeMenu);
             rightBar.Controls.Add(_btnLangToggle);
@@ -177,14 +222,13 @@ namespace RentACar.UI.Forms
                 TransitionType = Transitions.SlideFade
             };
 
-            var container = new FluentDesignFormContainer { Dock = DockStyle.Fill };
-            container.Controls.Add(_navFrame);
-            container.Controls.Add(_commandBar);
+            var contentHost = new Panel { Dock = DockStyle.Fill };
+            contentHost.Controls.Add(_navFrame);
+            contentHost.Controls.Add(_commandBar);
 
-            Controls.Add(container);
+            Controls.Add(contentHost);
             Controls.Add(_accordion);
             _accordion.Controls.Add(_brandHeader);
-            NavigationControl = _accordion;
 
             _alertControl = new AlertControl { AutoFormDelay = 5500 };
 
@@ -200,10 +244,33 @@ namespace RentACar.UI.Forms
             Shown += async (_, _) => await ShowStartupAlertsAsync();
         }
 
-        private DXPopupMenu BuildThemeMenu()
+        private void ToggleFullscreen()
+        {
+            if (!_isFullscreen)
+            {
+                _prevWindowState = WindowState;
+                _prevBounds = Bounds;
+                FormBorderStyle = FormBorderStyle.None;
+                WindowState = FormWindowState.Maximized;
+                _isFullscreen = true;
+            }
+            else
+            {
+                FormBorderStyle = FormBorderStyle.Sizable;
+                WindowState = _prevWindowState;
+                if (_prevWindowState == FormWindowState.Normal && _prevBounds.Width > 0)
+                    Bounds = _prevBounds;
+                _isFullscreen = false;
+            }
+        }
+
+        private void PopulateThemeMenu()
         {
             var lm = LanguageManager.Instance;
-            var menu = new DXPopupMenu();
+            _themeContextMenu.Items.Clear();
+            _themeContextMenu.BackColor = DriveNovaTheme.SurfaceColor;
+            _themeContextMenu.ForeColor = DriveNovaTheme.TextColor;
+
             foreach (ThemePreset preset in Enum.GetValues<ThemePreset>())
             {
                 var p = preset;
@@ -215,29 +282,25 @@ namespace RentACar.UI.Forms
                     ThemePreset.EmeraldYellow => "Theme_Emerald",
                     _ => "Theme_CarbonRed"
                 };
-                var item = new DXMenuCheckItem(lm.Get(key), DriveNovaTheme.CurrentPreset == p)
+                var item = new ToolStripMenuItem(lm.Get(key))
                 {
-                    Tag = p
+                    Checked = DriveNovaTheme.CurrentPreset == p,
+                    BackColor = DriveNovaTheme.SurfaceColor,
+                    ForeColor = DriveNovaTheme.TextColor
                 };
-                item.Click += (_, _) =>
-                {
-                    DriveNovaTheme.SetPreset(p);
-                    _btnThemeMenu.DropDownControl = BuildThemeMenu();
-                };
-                menu.Items.Add(item);
+                item.Click += (_, _) => DriveNovaTheme.SetPreset(p);
+                _themeContextMenu.Items.Add(item);
             }
 
-            var darkItem = new DXMenuCheckItem(lm.Get("Theme_DarkMode"), DriveNovaTheme.IsDark)
+            _themeContextMenu.Items.Add(new ToolStripSeparator());
+            var darkItem = new ToolStripMenuItem(lm.Get("Theme_DarkMode"))
             {
-                BeginGroup = true
+                Checked = DriveNovaTheme.IsDark,
+                BackColor = DriveNovaTheme.SurfaceColor,
+                ForeColor = DriveNovaTheme.TextColor
             };
-            darkItem.Click += (_, _) =>
-            {
-                DriveNovaTheme.ToggleDark();
-                _btnThemeMenu.DropDownControl = BuildThemeMenu();
-            };
-            menu.Items.Add(darkItem);
-            return menu;
+            darkItem.Click += (_, _) => DriveNovaTheme.ToggleDark();
+            _themeContextMenu.Items.Add(darkItem);
         }
 
         private AccordionControlElement MakeNavItem(string key, string svgUri)
@@ -341,6 +404,7 @@ namespace RentACar.UI.Forms
         {
             var pal = DriveNovaTheme.Palette;
 
+            BackColor = DriveNovaTheme.CanvasColor;
             _brandHeader.Invalidate();
             _commandBar.Invalidate();
             _lblBrandTitle.Appearance.ForeColor = Color.White;
@@ -348,10 +412,9 @@ namespace RentACar.UI.Forms
             _lblActiveSection.Appearance.ForeColor = DriveNovaTheme.TextColor;
             _lblUserPill.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
 
-            DriveNovaTheme.StyleSecondaryButton(_btnLangToggle);
-            DriveNovaTheme.StyleSecondaryButton(_btnThemeMenu);
-            DriveNovaTheme.ApplyRoundedRegion(_btnLangToggle, 8);
-            DriveNovaTheme.ApplyRoundedRegion(_btnThemeMenu, 8);
+            _btnThemeMenu.Invalidate();
+            _btnLangToggle.Invalidate();
+            _btnFullscreen.Invalidate();
 
             _accordion.Appearance.AccordionControl.BackColor = pal.PrimaryDeep;
             _accordion.Appearance.AccordionControl.Options.UseBackColor = true;
@@ -403,8 +466,7 @@ namespace RentACar.UI.Forms
             _navUsers.Text = lm.Get("Menu_Users");
 
             _btnLangToggle.Text = lm.IsTurkish ? "English" : "Türkçe";
-            _btnThemeMenu.Text = lm.Get("Btn_Theme");
-            _btnThemeMenu.DropDownControl = BuildThemeMenu();
+            _btnThemeMenu.Text = lm.Get("Btn_Theme") + " ▾";
 
             var activeEl = FindElementByTag(_activeKey);
             if (activeEl != null) _lblActiveSection.Text = activeEl.Text;
@@ -448,6 +510,7 @@ namespace RentACar.UI.Forms
         {
             if (disposing)
             {
+                _themeContextMenu.Dispose();
                 LanguageManager.Instance.LanguageChanged -= OnLanguageChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }
