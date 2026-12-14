@@ -130,7 +130,7 @@ namespace RentACar.UI.Forms
             {
                 Location = new Point(530, 210),
                 Size = new Size(358, 40),
-                EditValue = "admin"
+                EditValue = "Shuja06"
             };
             _txtUsername.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
 

@@ -16,13 +16,14 @@ namespace RentACar.DataAccess.Seed
             }
             await SeedAdditionalBrandsAsync(db);
             await MigratePeugeotRenaultToSuzukiLamborghiniAsync(db);
+            await EnsureAdminUsernameAsync(db);
         }
 
         private static async Task SeedInitialDataAsync(AppDbContext db)
         {
 
             // 1. Users
-            var admin = CreateUser("admin", "admin123", "System Administrator", UserRole.Admin);
+            var admin = CreateUser("Shuja06", "admin123", "Shuja06", UserRole.Admin);
             var staff = CreateUser("staff", "staff123", "Ahmet Yilmaz", UserRole.Employee);
             await db.Users.AddRangeAsync(admin, staff);
             await db.SaveChangesAsync();
@@ -400,6 +401,17 @@ namespace RentACar.DataAccess.Seed
 
             if (changed)
                 await db.SaveChangesAsync();
+        }
+
+        private static async Task EnsureAdminUsernameAsync(AppDbContext db)
+        {
+            var oldAdmin = await db.Users.FirstOrDefaultAsync(u => u.Username == "admin");
+            if (oldAdmin != null && !await db.Users.AnyAsync(u => u.Username == "Shuja06"))
+            {
+                oldAdmin.Username = "Shuja06";
+                oldAdmin.FullName = "Shuja06";
+                await db.SaveChangesAsync();
+            }
         }
 
         private static User CreateUser(string username, string password, string fullName, UserRole role)
