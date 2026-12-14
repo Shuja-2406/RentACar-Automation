@@ -258,8 +258,10 @@ namespace RentACar.UI.Forms
             Text = lm.Get("AppTitle");
             _lblHeadline.Text = lm.Get("Login_Headline");
             _lblSubtitle.Text = lm.Get("Login_Subtitle");
+            _lblSubtitle.Top = _lblHeadline.Bottom + 10;
             _lblWelcome.Text = lm.Get("Login_Welcome");
             _lblWelcomeSub.Text = lm.Get("Login_WelcomeSub");
+            _lblWelcomeSub.Top = _lblWelcome.Bottom + 6;
             _lblUser.Text = lm.Get("Login_Username");
             _lblPass.Text = lm.Get("Login_Password");
             _btnSignIn.Text = lm.Get("Login_SignIn");

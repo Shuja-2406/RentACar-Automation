@@ -147,12 +147,7 @@ namespace RentACar.UI.Controls
             _showroomCard.Resize += (_, _) =>
             {
                 DriveNovaTheme.ApplyRoundedRegion(_showroomCard, 16);
-                int leftW = Math.Max(220, (_showroomCard.Width / 2) - 24);
-                _lblShowroomTitle.Width = leftW;
-                _lblCarName.Width = leftW;
-                _lblCarMeta.Width = leftW;
-                _lblCarPrice.Width = leftW;
-                _lblShowroomSub.Width = leftW;
+                LayoutShowroomTexts();
             };
             _showroomCard.Click += (_, _) => _navigate("fleet");
 
@@ -265,12 +260,36 @@ namespace RentACar.UI.Controls
             });
         }
 
+        private void LayoutShowroomTexts()
+        {
+            if (_lblShowroomTitle == null || _lblCarName == null || _lblCarMeta == null || _lblCarPrice == null || _lblShowroomSub == null)
+                return;
+
+            int leftW = Math.Max(220, (_showroomCard.Width / 2) - 28);
+            _lblShowroomTitle.Width = leftW;
+            _lblCarName.Width = leftW;
+            _lblCarMeta.Width = leftW;
+            _lblCarPrice.Width = leftW;
+            _lblShowroomSub.Width = leftW;
+
+            _lblShowroomTitle.Top = 18;
+            _lblCarName.Top = _lblShowroomTitle.Bottom + 6;
+            _lblCarMeta.Top = _lblCarName.Bottom + 6;
+            _lblCarPrice.Top = _lblCarMeta.Bottom + 10;
+            _lblShowroomSub.Top = _lblCarPrice.Bottom + 8;
+
+            int btnY = Math.Min(_showroomCard.Height - 48, Math.Max(_lblShowroomSub.Bottom + 14, 224));
+            if (_btnPrevSlide != null) _btnPrevSlide.Top = btnY;
+            if (_btnNextSlide != null) _btnNextSlide.Top = btnY;
+        }
+
         private void UpdateSlideTexts()
         {
             var s = _slides[_slideIndex];
             _lblCarName.Text = s.Name;
             _lblCarMeta.Text = s.Meta;
             _lblCarPrice.Text = s.Price;
+            LayoutShowroomTexts();
         }
 
         private void PaintHero(object? sender, PaintEventArgs e)
@@ -423,10 +442,14 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             _lblWelcome.Text = lm.Get("Dash_Welcome", _userFullName);
             _lblHeroSub.Text = lm.Get("Page_Dashboard_Sub");
+            _lblHeroSub.Top = _lblWelcome.Bottom + 6;
+            _btnBrowseFleet.Top = Math.Max(126, _lblHeroSub.Bottom + 16);
+            _btnNewRental.Top = _btnBrowseFleet.Top;
             _btnBrowseFleet.Text = lm.Get("Menu_Fleet");
             _btnNewRental.Text = lm.Get("Menu_NewRental");
             _lblShowroomTitle.Text = lm.Get("Dash_ShowroomTitle");
             _lblShowroomSub.Text = lm.Get("Dash_ShowroomSub");
+            LayoutShowroomTexts();
             _cardTotal.SetTitle(lm.Get("Dash_TotalFleet"));
             _cardAvailable.SetTitle(lm.Get("Dash_Available"));
             _cardRented.SetTitle(lm.Get("Dash_Rented"));

@@ -142,6 +142,8 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             TitleLabel.Text = lm.Get(TitleKey);
             SubtitleLabel.Text = lm.Get(SubtitleKey);
+            SubtitleLabel.Top = TitleLabel.Bottom + 4;
+            HeaderPanel.Height = Math.Max(84, SubtitleLabel.Bottom + 10);
             BtnAdd.Text = lm.Get("Btn_Add");
             BtnAdd.FitWidth(94);
             BtnEdit.Text = lm.Get("Btn_Edit");
