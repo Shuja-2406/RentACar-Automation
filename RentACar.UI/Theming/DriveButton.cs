@@ -62,10 +62,10 @@ namespace RentACar.UI.Theming
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
         }
 
-        public void FitWidth(int minWidth = 96, int extraPad = 36)
+        public void FitWidth(int minWidth = 96, int extraPad = 44)
         {
             var flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
-            var sz = TextRenderer.MeasureText(Text, Font, new Size(500, Height), flags);
+            var sz = TextRenderer.MeasureText(Text, Font, new Size(600, Math.Max(32, Height)), flags);
             int iconW = _svgIcon != null ? 24 : 0;
             Width = Math.Max(minWidth, sz.Width + iconW + extraPad);
         }

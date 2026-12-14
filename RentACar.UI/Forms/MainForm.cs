@@ -109,7 +109,7 @@ namespace RentACar.UI.Forms
             _navAi = _sidebar.AddItem("ai", "AI Assistant", "svgimages/dashboards/chart.svg");
 
             // Always-visible sleek top command bar
-            _commandBar = new BufferedPanel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(24, 9, 20, 9) };
+            _commandBar = new BufferedPanel { Dock = DockStyle.Top, Height = 56, Padding = new Padding(24, 10, 20, 10) };
             _commandBar.Paint += (_, e) =>
             {
                 using var bg = new SolidBrush(DriveNovaTheme.SurfaceColor);
@@ -122,7 +122,7 @@ namespace RentACar.UI.Forms
             {
                 Dock = DockStyle.Left,
                 AutoSizeMode = LabelAutoSizeMode.Horizontal,
-                Padding = new Padding(0, 7, 0, 0)
+                Padding = new Padding(0, 8, 0, 0)
             };
             _lblActiveSection.Appearance.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
             _lblActiveSection.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
@@ -133,12 +133,13 @@ namespace RentACar.UI.Forms
                 AutoSize = true,
                 WrapContents = false,
                 FlowDirection = FlowDirection.RightToLeft,
-                BackColor = Color.Transparent
+                BackColor = Color.Transparent,
+                Padding = new Padding(0)
             };
 
             _btnFullscreen = new DriveButton
             {
-                Size = new Size(40, 34),
+                Size = new Size(42, 36),
                 CornerRadius = 9,
                 ButtonStyle = DriveButtonStyle.Secondary,
                 Text = "⛶",
@@ -149,8 +150,8 @@ namespace RentACar.UI.Forms
             _lblUserPill = new LabelControl
             {
                 AutoSizeMode = LabelAutoSizeMode.Horizontal,
-                Padding = new Padding(10, 8, 10, 6),
-                Margin = new Padding(8, 0, 0, 0),
+                Padding = new Padding(12, 9, 12, 7),
+                Margin = new Padding(10, 0, 0, 0),
                 Text = $"{_currentUser.FullName} · {_currentUser.Role}"
             };
             _lblUserPill.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
@@ -163,7 +164,7 @@ namespace RentACar.UI.Forms
 
             _btnThemeMenu = new DriveButton
             {
-                Size = new Size(124, 34),
+                Size = new Size(126, 36),
                 CornerRadius = 9,
                 ButtonStyle = DriveButtonStyle.Secondary,
                 Margin = new Padding(8, 0, 0, 0)
@@ -176,7 +177,7 @@ namespace RentACar.UI.Forms
 
             _btnLangToggle = new DriveButton
             {
-                Size = new Size(96, 34),
+                Size = new Size(100, 36),
                 CornerRadius = 9,
                 ButtonStyle = DriveButtonStyle.Secondary,
                 Margin = new Padding(8, 0, 0, 0)
@@ -410,7 +411,9 @@ namespace RentACar.UI.Forms
             _navUsers.Text = lm.Get("Menu_Users");
 
             _btnLangToggle.Text = lm.IsTurkish ? "English" : "Türkçe";
+            _btnLangToggle.FitWidth(96, 36);
             _btnThemeMenu.Text = lm.Get("Btn_Theme") + " ▾";
+            _btnThemeMenu.FitWidth(116, 36);
             _lblActiveSection.Text = _sidebar.GetText(_activeKey) ?? string.Empty;
 
             foreach (var page in _pages.Values)

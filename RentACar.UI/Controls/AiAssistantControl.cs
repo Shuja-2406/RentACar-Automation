@@ -56,11 +56,11 @@ namespace RentACar.UI.Controls
                 Padding = new Padding(4, 8, 12, 8)
             };
 
-            var inputBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(0, 8, 0, 4) };
-            _btnSend = new DriveButton { Dock = DockStyle.Right, Width = 136, CornerRadius = 18, ButtonStyle = DriveButtonStyle.Primary };
+            var inputBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(0, 8, 0, 8) };
+            _btnSend = new DriveButton { Dock = DockStyle.Right, Width = 140, CornerRadius = 19, ButtonStyle = DriveButtonStyle.Primary };
             _btnSend.Click += async (_, _) => await SendAsync();
 
-            var inputPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 10, 0) };
+            var inputPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 12, 0) };
             _txtPrompt = new TextEdit { Dock = DockStyle.Fill };
             _txtPrompt.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
             _txtPrompt.KeyDown += async (_, e) =>

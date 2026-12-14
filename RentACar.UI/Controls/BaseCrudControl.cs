@@ -54,7 +54,7 @@ namespace RentACar.UI.Controls
             SubtitleLabel.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
             HeaderPanel.Controls.AddRange(new Control[] { TitleLabel, SubtitleLabel });
 
-            ToolbarPanel = new Panel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(0, 6, 0, 6) };
+            ToolbarPanel = new Panel { Dock = DockStyle.Top, Height = 54, Padding = new Padding(0, 8, 0, 8) };
             LeftActionsPanel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Left,
@@ -114,11 +114,11 @@ namespace RentACar.UI.Controls
         {
             return new DriveButton
             {
-                Size = new Size(108, 36),
+                Size = new Size(112, 36),
                 CornerRadius = 10,
                 ButtonStyle = isPrimary ? DriveButtonStyle.Primary : DriveButtonStyle.Secondary,
                 SvgIcon = DriveNovaTheme.GetSvg(svgUri),
-                Margin = new Padding(0, 0, 8, 0)
+                Margin = new Padding(0, 1, 8, 0)
             };
         }
 
@@ -145,15 +145,15 @@ namespace RentACar.UI.Controls
             SubtitleLabel.Top = TitleLabel.Bottom + 4;
             HeaderPanel.Height = Math.Max(84, SubtitleLabel.Bottom + 10);
             BtnAdd.Text = lm.Get("Btn_Add");
-            BtnAdd.FitWidth(94);
+            BtnAdd.FitWidth(98);
             BtnEdit.Text = lm.Get("Btn_Edit");
-            BtnEdit.FitWidth(94);
+            BtnEdit.FitWidth(98);
             BtnDelete.Text = lm.Get("Btn_Delete");
-            BtnDelete.FitWidth(96);
+            BtnDelete.FitWidth(100);
             BtnRefresh.Text = lm.Get("Btn_Refresh");
-            BtnRefresh.FitWidth(104);
+            BtnRefresh.FitWidth(108);
             BtnExport.Text = lm.Get("Btn_Export");
-            BtnExport.FitWidth(148);
+            BtnExport.FitWidth(156);
         }
 
         public async Task LoadDataAsync()

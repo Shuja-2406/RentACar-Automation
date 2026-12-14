@@ -446,7 +446,10 @@ namespace RentACar.UI.Controls
             _btnBrowseFleet.Top = Math.Max(126, _lblHeroSub.Bottom + 16);
             _btnNewRental.Top = _btnBrowseFleet.Top;
             _btnBrowseFleet.Text = lm.Get("Menu_Fleet");
+            _btnBrowseFleet.FitWidth(182);
             _btnNewRental.Text = lm.Get("Menu_NewRental");
+            _btnNewRental.FitWidth(172);
+            _btnNewRental.Left = _btnBrowseFleet.Right + 14;
             _lblShowroomTitle.Text = lm.Get("Dash_ShowroomTitle");
             _lblShowroomSub.Text = lm.Get("Dash_ShowroomSub");
             LayoutShowroomTexts();

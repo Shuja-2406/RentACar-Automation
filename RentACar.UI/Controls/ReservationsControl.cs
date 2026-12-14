@@ -33,10 +33,10 @@ namespace RentACar.UI.Controls
             _lblSub.Appearance.Font = new Font("Segoe UI", 9.5f);
             header.Controls.AddRange(new Control[] { _lblTitle, _lblSub });
 
-            var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 46, WrapContents = false, Padding = new Padding(0, 4, 0, 6) };
-            _btnNew = new DriveButton { Size = new Size(156, 36), CornerRadius = 10, ButtonStyle = DriveButtonStyle.Primary, Margin = new Padding(0, 0, 8, 0) };
-            _btnCancelRes = new DriveButton { Size = new Size(156, 36), CornerRadius = 10, ButtonStyle = DriveButtonStyle.Secondary, Margin = new Padding(0, 0, 8, 0) };
-            _btnRefresh = new DriveButton { Size = new Size(116, 36), CornerRadius = 10, ButtonStyle = DriveButtonStyle.Secondary, Margin = new Padding(0, 0, 8, 0) };
+            var toolbar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 52, WrapContents = false, Padding = new Padding(0, 6, 0, 8) };
+            _btnNew = new DriveButton { Size = new Size(164, 36), CornerRadius = 10, ButtonStyle = DriveButtonStyle.Primary, Margin = new Padding(0, 1, 8, 0) };
+            _btnCancelRes = new DriveButton { Size = new Size(164, 36), CornerRadius = 10, ButtonStyle = DriveButtonStyle.Secondary, Margin = new Padding(0, 1, 8, 0) };
+            _btnRefresh = new DriveButton { Size = new Size(116, 36), CornerRadius = 10, ButtonStyle = DriveButtonStyle.Secondary, Margin = new Padding(0, 1, 8, 0) };
             _btnNew.Click += async (_, _) => await CreateReservationAsync();
             _btnCancelRes.Click += async (_, _) => await CancelSelectedAsync();
             _btnRefresh.Click += async (_, _) => await LoadDataAsync();
@@ -243,8 +243,11 @@ namespace RentACar.UI.Controls
             _lblTitle.Text = lm.Get("Menu_Reservations");
             _lblSub.Text = lm.Get("Page_Reservations_Sub");
             _btnNew.Text = lm.Get("Res_New");
+            _btnNew.FitWidth(156);
             _btnCancelRes.Text = lm.Get("Res_Cancel");
+            _btnCancelRes.FitWidth(156);
             _btnRefresh.Text = lm.Get("Btn_Refresh");
+            _btnRefresh.FitWidth(108);
         }
 
         protected override void Dispose(bool disposing)

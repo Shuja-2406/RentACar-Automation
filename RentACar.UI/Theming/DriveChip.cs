@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 using DevExpress.Utils.Svg;
 
@@ -54,12 +55,13 @@ namespace RentACar.UI.Theming
             }
         }
 
+        [AllowNull]
         public override string Text
         {
             get => base.Text ?? string.Empty;
             set
             {
-                base.Text = value;
+                base.Text = value ?? string.Empty;
                 RecalcWidth();
                 Invalidate();
             }
@@ -115,9 +117,9 @@ namespace RentACar.UI.Theming
         public void RecalcWidth()
         {
             var flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
-            var sz = TextRenderer.MeasureText(Text, Font, new Size(400, Height), flags);
+            var sz = TextRenderer.MeasureText(Text, Font, new Size(450, Math.Max(28, Height)), flags);
             int iconPart = _svgIcon != null ? 22 : 0;
-            Width = Math.Max(66, sz.Width + iconPart + 28);
+            Width = Math.Max(68, sz.Width + iconPart + 34);
         }
 
         protected override void OnMouseEnter(EventArgs e)

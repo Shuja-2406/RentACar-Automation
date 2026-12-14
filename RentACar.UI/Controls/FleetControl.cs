@@ -51,22 +51,22 @@ namespace RentACar.UI.Controls
             _btnViewTable = new DriveChip
             {
                 GroupIndex = 10,
-                Height = 34,
+                Height = 36,
                 SvgIcon = DriveNovaTheme.GetSvg("svgimages/dashboards/autofittogrid.svg"),
-                Margin = new Padding(6, 0, 0, 0)
+                Margin = new Padding(6, 1, 0, 0)
             };
             _btnViewCards = new DriveChip
             {
                 GroupIndex = 10,
-                Height = 34,
+                Height = 36,
                 Checked = true,
                 SvgIcon = DriveNovaTheme.GetSvg("svgimages/dashboards/cards.svg"),
-                Margin = new Padding(6, 0, 0, 0)
+                Margin = new Padding(6, 1, 0, 0)
             };
             _btnViewCards.CheckedChanged += (_, _) => { if (_btnViewCards.Checked) SwitchView(cards: true); };
             _btnViewTable.CheckedChanged += (_, _) => { if (_btnViewTable.Checked) SwitchView(cards: false); };
 
-            _lblCount = new LabelControl { Margin = new Padding(0, 9, 14, 0) };
+            _lblCount = new LabelControl { Margin = new Padding(0, 10, 14, 0) };
             _lblCount.Appearance.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
 
             RightActionsPanel.Controls.Add(_btnViewTable);
@@ -109,17 +109,17 @@ namespace RentACar.UI.Controls
                 Dock = DockStyle.Top,
                 Height = 38,
                 WrapContents = false,
-                AutoScroll = true,
+                AutoScroll = false,
                 Padding = new Padding(0, 3, 0, 0)
             };
 
-            var row3 = new Panel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0, 4, 0, 2) };
-            _btnAiSearch = new DriveButton { Dock = DockStyle.Right, Size = new Size(124, 34), CornerRadius = 17, ButtonStyle = DriveButtonStyle.Primary, Text = "✨ AI Search" };
+            var row3 = new Panel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(0, 4, 0, 4) };
+            _btnAiSearch = new DriveButton { Dock = DockStyle.Right, Size = new Size(140, 36), CornerRadius = 18, ButtonStyle = DriveButtonStyle.Primary, Text = "✨ AI Search" };
             _btnAiSearch.Click += async (_, _) => await RunAiSearchAsync();
 
-            var searchPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 1, 10, 0) };
+            var searchPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 12, 0) };
             _txtSearch = new TextEdit { Dock = DockStyle.Fill };
-            _txtSearch.Properties.Appearance.Font = new Font("Segoe UI", 9.5f);
+            _txtSearch.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
             _txtSearch.EditValueChanged += (_, _) => { _aiMaxPrice = null; _aiCity = null; ApplyFilter(); };
             searchPad.Controls.Add(_txtSearch);
             row3.Controls.Add(searchPad);
@@ -138,12 +138,13 @@ namespace RentACar.UI.Controls
             MainGridView.OptionsFind.AlwaysVisible = false;
             BuildTableColumns();
 
-            // Showroom HTML/CSS TileView (ItemAutoHeight ensures price & RENT NOW never clip at any DPI)
+            // Showroom HTML/CSS TileView — strictly 3 large, clear cars per row
             _tileView = new TileView(Grid);
             _tileView.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
             _tileView.OptionsTiles.Orientation = Orientation.Vertical;
-            _tileView.OptionsTiles.ItemSize = new Size(340, 360);
-            _tileView.OptionsTiles.IndentBetweenItems = 16;
+            _tileView.OptionsTiles.ColumnCount = 3;
+            _tileView.OptionsTiles.ItemSize = new Size(374, 415);
+            _tileView.OptionsTiles.IndentBetweenItems = 18;
             _tileView.OptionsTiles.Padding = new Padding(4);
             _tileView.OptionsTiles.AllowItemHover = true;
             _tileView.OptionsHtmlTemplate.ItemAutoHeight = true;
@@ -153,10 +154,24 @@ namespace RentACar.UI.Controls
 
             Grid.ViewCollection.Add(_tileView);
             Grid.MainView = _tileView;
+            Grid.Resize += (_, _) => UpdateTileCardWidth();
 
             BuildCategoryChips();
             ApplyLanguage();
-            Load += async (_, _) => await LoadDataAsync();
+            Load += async (_, _) =>
+            {
+                UpdateTileCardWidth();
+                await LoadDataAsync();
+            };
+        }
+
+        private void UpdateTileCardWidth()
+        {
+            if (_tileView == null || Grid.ClientSize.Width < 300) return;
+            int avail = Grid.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 20;
+            int cardW = Math.Max(362, (avail - 36) / 3); // 3 cards + 2 x 18px indents
+            if (Math.Abs(_tileView.OptionsTiles.ItemSize.Width - cardW) >= 4)
+                _tileView.OptionsTiles.ItemSize = new Size(cardW, 415);
         }
 
         private void SwitchView(bool cards)
@@ -204,6 +219,7 @@ namespace RentACar.UI.Controls
                     Tag = brand,
                     Checked = brand == _selectedBrand,
                     Height = 30,
+                    Margin = new Padding(0, 0, 6, 0),
                     Text = brand == "ALL" ? LanguageManager.Instance.Get("Fleet_All") : brand
                 };
                 chip.CheckedChanged += (_, _) =>
@@ -272,6 +288,8 @@ namespace RentACar.UI.Controls
             _btnViewTable.Text = lm.Get("Fleet_ViewTable");
             _chkAutoOnly.Text = lm.Get("Fleet_Automatic");
             _chkAvailOnly.Text = lm.Get("Fleet_AvailableOnly");
+            _btnAiSearch.Text = lm.IsTurkish ? "✨ AI Ara" : "✨ AI Search";
+            _btnAiSearch.FitWidth(134);
             _txtSearch.Properties.NullValuePrompt = lm.Get("Search_Placeholder");
             _txtSearch.Properties.NullValuePromptShowForEmptyValue = true;
 
@@ -396,7 +414,7 @@ namespace RentACar.UI.Controls
                 BadgeBgHex = badgeBg,
                 BadgeFgHex = badgeFg,
                 RentBtnText = lm.Get("Btn_Rent"),
-                CardImage = VehicleImageResolver.ResolveCardThumbnail(v, 240, 160),
+                CardImage = VehicleImageResolver.ResolveCardThumbnail(v, 330, 220),
                 Entity = v
             };
         }
@@ -477,8 +495,8 @@ namespace RentACar.UI.Controls
   padding: 0px;
 }}
 .car-img {{
-  width: 240px;
-  height: 160px;
+  width: 330px;
+  height: 220px;
   border-radius: 10px;
 }}
 .specs {{

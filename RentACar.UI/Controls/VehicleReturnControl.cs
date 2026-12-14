@@ -51,12 +51,20 @@ namespace RentACar.UI.Controls
             Dock = DockStyle.Fill;
             Padding = new Padding(24, 16, 24, 18);
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 74 };
+            var header = new Panel { Dock = DockStyle.Top, Height = 78 };
             _lblTitle = new LabelControl { Location = new Point(0, 0), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 680 };
             _lblTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 22f, FontStyle.Bold);
-            _lblSub = new LabelControl { Location = new Point(2, 44), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 720 };
+            _lblSub = new LabelControl { Location = new Point(2, 46), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 720 };
             _lblSub.Appearance.Font = new Font("Segoe UI", 9.5f);
-            _btnRefresh = new DriveButton { Dock = DockStyle.Right, Width = 118, Height = 34, CornerRadius = 10, ButtonStyle = DriveButtonStyle.Secondary };
+            _btnRefresh = new DriveButton
+            {
+                Size = new Size(120, 36),
+                Location = new Point(header.Width - 120, 16),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                CornerRadius = 10,
+                ButtonStyle = DriveButtonStyle.Secondary,
+                SvgIcon = DriveNovaTheme.GetSvg("svgimages/dashboards/automaticupdates.svg")
+            };
             _btnRefresh.Click += async (_, _) => await LoadDataAsync();
             header.Controls.AddRange(new Control[] { _lblTitle, _lblSub, _btnRefresh });
 
@@ -318,6 +326,9 @@ namespace RentACar.UI.Controls
             _lblTitle.Text = lm.Get("Menu_Returns");
             _lblSub.Text = lm.Get("Page_Returns_Sub");
             _btnRefresh.Text = lm.Get("Btn_Refresh");
+            _btnRefresh.FitWidth(112);
+            if (_btnRefresh.Parent != null)
+                _btnRefresh.Left = _btnRefresh.Parent.ClientSize.Width - _btnRefresh.Width;
             _btnAiDamage.Text = lm.Get("Ret_AiSummarize");
             _btnComplete.Text = lm.Get("Ret_CompleteBtn");
             foreach (GridColumn c in _gv.Columns) if (c.Tag is string rk) c.Caption = lm.Get(rk);
