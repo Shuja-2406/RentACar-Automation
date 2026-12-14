@@ -1,3 +1,6 @@
+using System.Collections.Concurrent;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.IO;
 using RentACar.Entities.Models;
 
@@ -5,6 +8,46 @@ namespace RentACar.UI.Theming
 {
     public static class VehicleImageResolver
     {
+        private static readonly ConcurrentDictionary<string, Image> ThumbCache = new(StringComparer.OrdinalIgnoreCase);
+
+        public static Image? ResolveCardThumbnail(Vehicle? vehicle, int width = 288, int height = 166)
+        {
+            if (vehicle == null) return null;
+
+            if (vehicle.Image != null && vehicle.Image.Length > 0)
+            {
+                using var ms = new MemoryStream(vehicle.Image);
+                using var custom = Image.FromStream(ms);
+                return FitInsideFrame(custom, width, height);
+            }
+
+            string key = $"{vehicle.CarModel?.Name ?? vehicle.Category?.Name ?? "default"}_{width}x{height}";
+            return ThumbCache.GetOrAdd(key, _ =>
+            {
+                var full = Resolve(vehicle);
+                return full != null ? FitInsideFrame(full, width, height) : new Bitmap(width, height);
+            });
+        }
+
+        private static Bitmap FitInsideFrame(Image src, int targetW, int targetH)
+        {
+            var bmp = new Bitmap(targetW, targetH, PixelFormat.Format32bppPArgb);
+            using var g = Graphics.FromImage(bmp);
+            g.Clear(Color.FromArgb(16, 18, 24));
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.SmoothingMode = SmoothingMode.HighQuality;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+            // Contain scaling with 4px breathing margin so 100% of the car stays whole in frame
+            float scale = Math.Min((float)(targetW - 8) / src.Width, (float)(targetH - 8) / src.Height);
+            int w = Math.Max(1, (int)Math.Round(src.Width * scale));
+            int h = Math.Max(1, (int)Math.Round(src.Height * scale));
+            int x = (targetW - w) / 2;
+            int y = (targetH - h) / 2;
+            g.DrawImage(src, x, y, w, h);
+            return bmp;
+        }
+
         public static Image? Resolve(Vehicle? vehicle)
         {
             if (vehicle == null) return null;

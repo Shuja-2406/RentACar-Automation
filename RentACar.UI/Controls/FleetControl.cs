@@ -138,14 +138,15 @@ namespace RentACar.UI.Controls
             MainGridView.OptionsFind.AlwaysVisible = false;
             BuildTableColumns();
 
-            // Showroom HTML/CSS TileView (sized generously so photo, specs, price & RENT NOW all show cleanly)
+            // Showroom HTML/CSS TileView (ItemAutoHeight ensures price & RENT NOW never clip at any DPI)
             _tileView = new TileView(Grid);
             _tileView.OptionsTiles.LayoutMode = TileViewLayoutMode.Default;
             _tileView.OptionsTiles.Orientation = Orientation.Vertical;
-            _tileView.OptionsTiles.ItemSize = new Size(340, 396);
+            _tileView.OptionsTiles.ItemSize = new Size(340, 360);
             _tileView.OptionsTiles.IndentBetweenItems = 16;
             _tileView.OptionsTiles.Padding = new Padding(4);
             _tileView.OptionsTiles.AllowItemHover = true;
+            _tileView.OptionsHtmlTemplate.ItemAutoHeight = true;
             _tileView.OptionsBehavior.AutoPopulateColumns = true;
             _tileView.HtmlElementMouseClick += OnTileHtmlClick;
             _tileView.ItemDoubleClick += async (_, _) => await RunSafeAsync(OnEditAsync);
@@ -389,13 +390,13 @@ namespace RentACar.UI.Controls
                 DailyPrice = v.DailyPrice,
                 DailyPriceText = $"₺{v.DailyPrice:N0}",
                 PerDayText = lm.Get("Fleet_PerDay"),
-                SeatsText = lm.Get("Fleet_Seats", v.Seats),
-                BagsText = lm.Get("Fleet_Bags", v.LuggageCount),
+                PriceLine = $"₺{v.DailyPrice:N0} {lm.Get("Fleet_PerDay")}",
+                SpecsLine = $"{lm.Get("Fleet_Seats", v.Seats)} · {lm.Get("Fleet_Bags", v.LuggageCount)} · {v.Transmission.Translate()} · {v.FuelType.Translate()}",
                 StatusText = v.Status.Translate(),
                 BadgeBgHex = badgeBg,
                 BadgeFgHex = badgeFg,
                 RentBtnText = lm.Get("Btn_Rent"),
-                CardImage = VehicleImageResolver.Resolve(v),
+                CardImage = VehicleImageResolver.ResolveCardThumbnail(v, 288, 166),
                 Entity = v
             };
         }
@@ -424,12 +425,10 @@ namespace RentACar.UI.Controls
   <div class=""img-wrap"">
     <img src=""${CardImage}"" class=""car-img"" />
   </div>
-  <div class=""specs"">${SeatsText} · ${BagsText} · ${TransmissionText} · ${FuelText}</div>
+  <div class=""specs"">${SpecsLine}</div>
   <div class=""branch"">${BranchName}</div>
   <div class=""footer"">
-    <div class=""price-wrap"">
-      <span class=""price"">${DailyPriceText}</span><span class=""per"">${PerDayText}</span>
-    </div>
+    <div class=""price"">${PriceLine}</div>
     <div id=""btnRent"" class=""btn-rent"">${RentBtnText}</div>
   </div>
 </div>";
@@ -442,7 +441,6 @@ namespace RentACar.UI.Controls
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   font-family: 'Segoe UI';
 }}
 .card:hover {{
@@ -454,12 +452,12 @@ namespace RentACar.UI.Controls
   align-items: flex-start;
 }}
 .title {{
-  font-size: 15px;
+  font-size: 14px;
   font-weight: bold;
   color: {titleColor};
 }}
 .sub {{
-  font-size: 11px;
+  font-size: 10.5px;
   color: {mutedColor};
   margin-top: 2px;
 }}
@@ -476,19 +474,19 @@ namespace RentACar.UI.Controls
   background-color: #101218;
   border-radius: 10px;
   margin: 8px 0px;
-  height: 154px;
+  padding: 4px;
 }}
 .car-img {{
-  width: 298px;
-  height: 148px;
+  width: 288px;
+  height: 166px;
   border-radius: 8px;
 }}
 .specs {{
-  font-size: 11px;
+  font-size: 10.5px;
   color: {mutedColor};
 }}
 .branch {{
-  font-size: 11px;
+  font-size: 10.5px;
   color: {mutedColor};
   margin-top: 2px;
 }}
@@ -501,21 +499,16 @@ namespace RentACar.UI.Controls
   margin-top: 8px;
 }}
 .price {{
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   color: {priceColor};
-}}
-.per {{
-  font-size: 11px;
-  color: {mutedColor};
-  margin-left: 3px;
 }}
 .btn-rent {{
   background-color: {accent};
   color: {accentText};
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: bold;
-  padding: 7px 14px;
+  padding: 6px 14px;
   border-radius: 14px;
 }}
 .btn-rent:hover {{
@@ -594,8 +587,8 @@ namespace RentACar.UI.Controls
             public decimal DailyPrice { get; set; }
             public string DailyPriceText { get; set; } = string.Empty;
             public string PerDayText { get; set; } = string.Empty;
-            public string SeatsText { get; set; } = string.Empty;
-            public string BagsText { get; set; } = string.Empty;
+            public string PriceLine { get; set; } = string.Empty;
+            public string SpecsLine { get; set; } = string.Empty;
             public string StatusText { get; set; } = string.Empty;
             public string BadgeBgHex { get; set; } = "#103527";
             public string BadgeFgHex { get; set; } = "#34D399";
