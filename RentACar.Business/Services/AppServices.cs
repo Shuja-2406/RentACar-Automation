@@ -48,5 +48,15 @@ namespace RentACar.Business.Services
         public IDashboardService CreateDashboardService() => new DashboardService(CreateDb());
 
         public ILookupService CreateLookupService() => new LookupService(CreateDb());
+
+        public IReservationService CreateReservationService()
+        {
+            var db = CreateDb();
+            return new ReservationService(db, new RentalRepository(db));
+        }
+
+        public IPaymentService CreatePaymentService() => new PaymentService(CreateDb());
+
+        public IMaintenanceService CreateMaintenanceService() => new MaintenanceService(CreateDb());
     }
 }
