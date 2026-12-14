@@ -30,6 +30,12 @@ namespace RentACar.UI.Theming
                 "x5" => "model_x5.jpg",
                 "c200" => "model_c200.jpg",
                 "vito" => "model_vito.jpg",
+                "a4" => "model_audi_a4.jpg",
+                "q7" => "model_audi_q7.jpg",
+                "civic" => "model_honda_civic.jpg",
+                "cr-v" => "model_honda_crv.jpg",
+                "golf" => "model_vw_golf.jpg",
+                "passat" => "model_vw_passat.jpg",
                 _ => string.Empty
             };
 

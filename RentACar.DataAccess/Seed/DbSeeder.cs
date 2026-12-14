@@ -10,8 +10,15 @@ namespace RentACar.DataAccess.Seed
     {
         public static async Task SeedAsync(AppDbContext db)
         {
-            if (await db.Users.AnyAsync())
-                return;
+            if (!await db.Users.AnyAsync())
+            {
+                await SeedInitialDataAsync(db);
+            }
+            await SeedAdditionalBrandsAsync(db);
+        }
+
+        private static async Task SeedInitialDataAsync(AppDbContext db)
+        {
 
             // 1. Users
             var admin = CreateUser("admin", "admin123", "System Administrator", UserRole.Admin);
@@ -254,6 +261,52 @@ namespace RentACar.DataAccess.Seed
                 Km = vehicles[9].Mileage
             });
 
+            await db.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Idempotently seeds Audi, Honda, and Volkswagen models & vehicles into existing or fresh databases.
+        /// </summary>
+        private static async Task SeedAdditionalBrandsAsync(AppDbContext db)
+        {
+            if (await db.Brands.AnyAsync(b => b.Name == "Audi"))
+                return;
+
+            var branches = await db.Branches.OrderBy(b => b.Id).ToListAsync();
+            var categories = await db.Categories.ToDictionaryAsync(c => c.Name);
+            if (branches.Count == 0 || !categories.ContainsKey("Luxury"))
+                return;
+
+            var audi = new Brand { Name = "Audi" };
+            var honda = new Brand { Name = "Honda" };
+            var vw = new Brand { Name = "Volkswagen" };
+            await db.Brands.AddRangeAsync(audi, honda, vw);
+            await db.SaveChangesAsync();
+
+            var a4 = new CarModel { BrandId = audi.Id, Name = "A4" };
+            var q7 = new CarModel { BrandId = audi.Id, Name = "Q7" };
+            var civic = new CarModel { BrandId = honda.Id, Name = "Civic" };
+            var crv = new CarModel { BrandId = honda.Id, Name = "CR-V" };
+            var golf = new CarModel { BrandId = vw.Id, Name = "Golf" };
+            var passat = new CarModel { BrandId = vw.Id, Name = "Passat" };
+            await db.CarModels.AddRangeAsync(a4, q7, civic, crv, golf, passat);
+            await db.SaveChangesAsync();
+
+            var today = DateTime.Today;
+            var b0 = branches[0];
+            var b1 = branches.Count > 1 ? branches[1] : b0;
+            var b2 = branches.Count > 2 ? branches[2] : b0;
+
+            var newVehicles = new List<Vehicle>
+            {
+                MakeVehicle("34DNV601", a4, categories["Luxury"], b0, 2025, "Daytona Grey", FuelType.Hybrid, TransmissionType.Automatic, 5, 4, 6200, 4900m, VehicleStatus.Available, today.AddDays(320), today.AddDays(360)),
+                MakeVehicle("34DNV602", q7, categories["Luxury"], b0, 2025, "Mythos Black", FuelType.Diesel, TransmissionType.Automatic, 7, 6, 4800, 6800m, VehicleStatus.Available, today.AddDays(330), today.AddDays(365)),
+                MakeVehicle("06DNV603", civic, categories["Compact"], b1, 2025, "Pearl White", FuelType.Gasoline, TransmissionType.Automatic, 5, 4, 9400, 1850m, VehicleStatus.Available, today.AddDays(260), today.AddDays(310)),
+                MakeVehicle("07DNV604", crv, categories["SUV"], b2, 2025, "Midnight Steel", FuelType.Hybrid, TransmissionType.Automatic, 5, 5, 8100, 2950m, VehicleStatus.Available, today.AddDays(275), today.AddDays(330)),
+                MakeVehicle("34DNV605", golf, categories["Compact"], b0, 2025, "Royal Red", FuelType.Gasoline, TransmissionType.Automatic, 5, 3, 7300, 1950m, VehicleStatus.Available, today.AddDays(290), today.AddDays(340)),
+                MakeVehicle("06DNV606", passat, categories["Compact"], b1, 2024, "Reflex Silver", FuelType.Diesel, TransmissionType.Automatic, 5, 5, 14500, 2450m, VehicleStatus.Available, today.AddDays(240), today.AddDays(300))
+            };
+            await db.Vehicles.AddRangeAsync(newVehicles);
             await db.SaveChangesAsync();
         }
 
