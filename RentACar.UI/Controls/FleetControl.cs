@@ -396,7 +396,7 @@ namespace RentACar.UI.Controls
                 BadgeBgHex = badgeBg,
                 BadgeFgHex = badgeFg,
                 RentBtnText = lm.Get("Btn_Rent"),
-                CardImage = VehicleImageResolver.ResolveCardThumbnail(v, 288, 166),
+                CardImage = VehicleImageResolver.ResolveCardThumbnail(v, 240, 160),
                 Entity = v
             };
         }
@@ -474,12 +474,12 @@ namespace RentACar.UI.Controls
   background-color: #101218;
   border-radius: 10px;
   margin: 8px 0px;
-  padding: 4px;
+  padding: 0px;
 }}
 .car-img {{
-  width: 288px;
-  height: 166px;
-  border-radius: 8px;
+  width: 240px;
+  height: 160px;
+  border-radius: 10px;
 }}
 .specs {{
   font-size: 10.5px;

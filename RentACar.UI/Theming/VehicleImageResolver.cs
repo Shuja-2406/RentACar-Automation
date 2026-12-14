@@ -10,7 +10,7 @@ namespace RentACar.UI.Theming
     {
         private static readonly ConcurrentDictionary<string, Image> ThumbCache = new(StringComparer.OrdinalIgnoreCase);
 
-        public static Image? ResolveCardThumbnail(Vehicle? vehicle, int width = 288, int height = 166)
+        public static Image? ResolveCardThumbnail(Vehicle? vehicle, int width = 270, int height = 180)
         {
             if (vehicle == null) return null;
 
@@ -38,8 +38,8 @@ namespace RentACar.UI.Theming
             g.SmoothingMode = SmoothingMode.HighQuality;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-            // Contain scaling with 4px breathing margin so 100% of the car stays whole in frame
-            float scale = Math.Min((float)(targetW - 8) / src.Width, (float)(targetH - 8) / src.Height);
+            // Exact proportional fit (3:2 source into 3:2 target = edge-to-edge, zero distortion)
+            float scale = Math.Min((float)targetW / src.Width, (float)targetH / src.Height);
             int w = Math.Max(1, (int)Math.Round(src.Width * scale));
             int h = Math.Max(1, (int)Math.Round(src.Height * scale));
             int x = (targetW - w) / 2;
