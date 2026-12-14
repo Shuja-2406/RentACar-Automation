@@ -1,6 +1,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using DevExpress.Utils;
+using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using RentACar.Business.Services;
 using RentACar.UI.Localization;
@@ -29,8 +30,10 @@ namespace RentACar.UI.Controls
         private readonly KpiCard _cardRevenue;
         private readonly KpiCard _cardOverdue;
 
-        // Flicker-free Animated Showroom Carousel
+        // Flicker-free Animated Showroom Carousel + Animated Revenue Chart
         private readonly BufferedPanel _showroomCard;
+        private readonly ChartControl _revenueChart;
+        private readonly Series _revenueSeries;
         private readonly LabelControl _lblShowroomTitle;
         private readonly LabelControl _lblShowroomSub;
         private readonly LabelControl _lblCarName;
@@ -125,12 +128,52 @@ namespace RentACar.UI.Controls
             _kpiRow.Controls.Add(_cardRevenue, 3, 0);
             _kpiRow.Controls.Add(_cardOverdue, 4, 0);
 
-            // Flicker-free Animated Showroom Showcase
-            var showroomWrap = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 16, 0, 0) };
-            _showroomCard = new BufferedPanel { Dock = DockStyle.Fill, Cursor = Cursors.Hand };
+            // Bottom split: Left (56%) Animated Showroom Carousel, Right (44%) Animated 6-Month Revenue Chart
+            var bottomGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 1,
+                Padding = new Padding(0, 16, 0, 0)
+            };
+            bottomGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58f));
+            bottomGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42f));
+            bottomGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+            _showroomCard = new BufferedPanel { Dock = DockStyle.Fill, Cursor = Cursors.Hand, Margin = new Padding(0, 0, 14, 0) };
             _showroomCard.Paint += PaintShowroom;
             _showroomCard.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_showroomCard, 16);
             _showroomCard.Click += (_, _) => _navigate("fleet");
+
+            _revenueChart = new ChartControl
+            {
+                Dock = DockStyle.Fill,
+                AnimationStartMode = ChartAnimationMode.OnDataChanged,
+                BorderOptions = { Visibility = DefaultBoolean.False },
+                Legend = { Visibility = DefaultBoolean.False }
+            };
+            _revenueSeries = new Series("Revenue", ViewType.Bar);
+            if (_revenueSeries.View is BarSeriesView bv)
+            {
+                bv.Color = DriveNovaTheme.Palette.Primary;
+                bv.FillStyle.FillMode = DevExpress.XtraCharts.FillMode.Solid;
+                bv.BarWidth = 0.55;
+            }
+            _revenueChart.Series.Add(_revenueSeries);
+            _revenueChart.Titles.Add(new ChartTitle { Text = "6-Month Revenue (₺)", Font = new Font("Segoe UI", 10.5f, FontStyle.Bold) });
+
+            var chartWrap = new BufferedPanel { Dock = DockStyle.Fill, Padding = new Padding(10) };
+            chartWrap.Paint += (_, e) =>
+            {
+                using var b = new SolidBrush(DriveNovaTheme.SurfaceColor);
+                e.Graphics.FillRectangle(b, chartWrap.ClientRectangle);
+                using var p = new Pen(DriveNovaTheme.BorderColor, 1f);
+                e.Graphics.DrawRectangle(p, 0, 0, chartWrap.Width - 1, chartWrap.Height - 1);
+            };
+            chartWrap.Controls.Add(_revenueChart);
+
+            bottomGrid.Controls.Add(_showroomCard, 0, 0);
+            bottomGrid.Controls.Add(chartWrap, 1, 0);
 
             _lblShowroomTitle = new LabelControl { Location = new Point(28, 22), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 540 };
             _lblShowroomTitle.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
@@ -165,9 +208,8 @@ namespace RentACar.UI.Controls
                 _lblShowroomTitle, _lblCarName, _lblCarMeta, _lblCarPrice, _lblShowroomSub,
                 _btnPrevSlide, _btnNextSlide
             });
-            showroomWrap.Controls.Add(_showroomCard);
 
-            Controls.Add(showroomWrap);
+            Controls.Add(bottomGrid);
             Controls.Add(_kpiRow);
             Controls.Add(_heroPanel);
 
@@ -378,6 +420,13 @@ namespace RentACar.UI.Controls
                 _cardRented.AnimateInt(summary.RentedVehicles, summary.RentedVehicles / (float)total);
                 _cardRevenue.AnimateCurrency(summary.MonthRevenue, 0.85f);
                 _cardOverdue.AnimateInt(summary.OverdueRentalsCount, Math.Min(1f, summary.OverdueRentalsCount / 5f));
+
+                _revenueSeries.Points.Clear();
+                foreach (var pt in summary.MonthlyRevenue)
+                    _revenueSeries.Points.Add(new SeriesPoint(pt.MonthLabel, (double)pt.Revenue));
+                if (_revenueSeries.View is BarSeriesView bv)
+                    bv.Color = DriveNovaTheme.Palette.Primary;
+                _revenueChart.Animate();
             }
             catch
             {

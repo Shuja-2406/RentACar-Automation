@@ -210,4 +210,43 @@
   <data name="Err_VehicleNotFound" xml:space="preserve"><value>Araç bulunamadı.</value></data>
   <data name="Err_RentalNotFound" xml:space="preserve"><value>Kiralama bulunamadı.</value></data>
   <data name="Err_Database" xml:space="preserve"><value>Veritabanı işlemi tamamlayamadı. Lütfen bilgilerinizi kontrol edip tekrar deneyin.</value></data>
+  <data name="Page_NewRental_Sub" xml:space="preserve"><value>Canlı strateji fiyatlandırmalı 5 adımlı kiralama sihirbazı</value></data>
+  <data name="Page_Returns_Sub" xml:space="preserve"><value>Araç iade, gecikme ücreti, yakıt farkı ve yapay zekâ hasar özeti</value></data>
+  <data name="Page_Reservations_Sub" xml:space="preserve"><value>Görsel filo zaman çizelgesi — çakışma kontrollü sürükle-bırak rezervasyon</value></data>
+  <data name="Page_Payments_Sub" xml:space="preserve"><value>Tüm kiralama, depozito ve ceza ödemeleri ile toplamlar</value></data>
+  <data name="Page_Maintenance_Sub" xml:space="preserve"><value>Araç bakım kayıtları ve servis durumu takibi</value></data>
+  <data name="Page_Ai_Sub" xml:space="preserve"><value>Türkçe veya İngilizce sorun — canlı müsait filonuza göre öneri alın</value></data>
+  <data name="Wiz_Step1" xml:space="preserve"><value>Tarih &amp; Şube</value></data>
+  <data name="Wiz_Step2" xml:space="preserve"><value>Araç</value></data>
+  <data name="Wiz_Step3" xml:space="preserve"><value>Müşteri</value></data>
+  <data name="Wiz_Step4" xml:space="preserve"><value>Ek Hizmetler</value></data>
+  <data name="Wiz_Step5" xml:space="preserve"><value>Ödeme</value></data>
+  <data name="Wiz_Back" xml:space="preserve"><value>← Geri</value></data>
+  <data name="Wiz_Next" xml:space="preserve"><value>İleri →</value></data>
+  <data name="Wiz_Confirm" xml:space="preserve"><value>Kiralamayı Onayla</value></data>
+  <data name="Wiz_FuelOut" xml:space="preserve"><value>Teslim yakıt seviyesi (%)</value></data>
+  <data name="Wiz_Discount" xml:space="preserve"><value>İndirim</value></data>
+  <data name="Wiz_PayMethod" xml:space="preserve"><value>Ödeme yöntemi</value></data>
+  <data name="Wiz_NoCar" xml:space="preserve"><value>Fiyat özeti için bir araç seçin</value></data>
+  <data name="Wiz_StrategyAdj" xml:space="preserve"><value>Tarife farkı</value></data>
+  <data name="Wiz_CorpDiscount" xml:space="preserve"><value>Kurumsal indirim (-%15)</value></data>
+  <data name="Wiz_Success" xml:space="preserve"><value>{0} plakalı araç için kiralama oluşturuldu. Toplam: {1}</value></data>
+  <data name="Pricing_Standard" xml:space="preserve"><value>Standart Tarife</value></data>
+  <data name="Pricing_Weekend" xml:space="preserve"><value>Hafta Sonu Tarifesi (+%15)</value></data>
+  <data name="Pricing_LongTerm" xml:space="preserve"><value>Uzun Dönem İndirimi (-%15)</value></data>
+  <data name="Ret_NoneSelected" xml:space="preserve"><value>Listeden aktif bir kiralama seçin</value></data>
+  <data name="Ret_FuelIn" xml:space="preserve"><value>İade yakıt seviyesi</value></data>
+  <data name="Ret_LateFee" xml:space="preserve"><value>Gecikme ücreti</value></data>
+  <data name="Ret_FuelCharge" xml:space="preserve"><value>Yakıt farkı</value></data>
+  <data name="Ret_DamageNotes" xml:space="preserve"><value>Hasar notları (opsiyonel)</value></data>
+  <data name="Ret_AiSummarize" xml:space="preserve"><value>✨ Yapay Zekâ Özeti</value></data>
+  <data name="Ret_CompleteBtn" xml:space="preserve"><value>Araç İadesini Tamamla</value></data>
+  <data name="Ret_CompletedMsg" xml:space="preserve"><value>{0} plakalı araç başarıyla iade alındı. Ek ücretler: {1}</value></data>
+  <data name="Ret_MaintDue" xml:space="preserve"><value>Uyarı: Son bakımdan bu yana 10.000 km aşıldı — bakım zamanı!</value></data>
+  <data name="Res_New" xml:space="preserve"><value>+ Yeni Rezervasyon</value></data>
+  <data name="Res_Cancel" xml:space="preserve"><value>Rezervasyonu İptal Et</value></data>
+  <data name="Maint_Complete" xml:space="preserve"><value>Bakımı Tamamla</value></data>
+  <data name="Ai_Welcome" xml:space="preserve"><value>Merhaba! Seyahat planınızı (kişi sayısı, şehir, bütçe, vites) yazın; canlı veritabanımızdaki en uygun müsait araçları önereyim.</value></data>
+  <data name="Ai_Send" xml:space="preserve"><value>Sor →</value></data>
+  <data name="Ai_Placeholder" xml:space="preserve"><value>Örn. 5 kişilik aile, Antalya, 4 gün, otomatik, 3500 TL altı...</value></data>
 </root>

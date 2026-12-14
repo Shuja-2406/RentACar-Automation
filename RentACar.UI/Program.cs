@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using RentACar.AI.Services;
 using RentACar.Business.Services;
 using RentACar.UI.Forms;
 using RentACar.UI.Localization;
@@ -60,13 +61,22 @@ namespace RentACar.UI
             }
 
             var services = new AppServices(connStr);
+            string geminiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY")
+                               ?? config["AI:GeminiApiKey"]
+                               ?? string.Empty;
+            var aiService = new CompositeAiService(
+                geminiKey,
+                config["AI:GeminiModel"] ?? "gemini-2.5-flash",
+                config["AI:OllamaUrl"] ?? "http://localhost:11434",
+                config["AI:OllamaModel"] ?? "llama3.2");
+
             using var login = new LoginForm(services.CreateAuthService());
             if (login.ShowDialog() != DialogResult.OK || login.AuthenticatedUser == null)
                 return;
 
             try
             {
-                Application.Run(new MainForm(services, login.AuthenticatedUser));
+                Application.Run(new MainForm(services, aiService, login.AuthenticatedUser));
             }
             catch (Exception ex)
             {

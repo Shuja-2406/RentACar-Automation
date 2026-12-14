@@ -2,6 +2,7 @@ using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Columns;
 using DevExpress.XtraGrid.Views.Tile;
+using RentACar.AI.Services;
 using RentACar.Business.Services;
 using RentACar.Entities.Enums;
 using RentACar.Entities.Models;
@@ -14,6 +15,7 @@ namespace RentACar.UI.Controls
     public class FleetControl : BaseCrudControl
     {
         private readonly AppServices _services;
+        private readonly IAiService _ai;
         private readonly TileView _tileView;
 
         private readonly Panel _filterBar;
@@ -21,6 +23,9 @@ namespace RentACar.UI.Controls
         private readonly FlowLayoutPanel _brandChips;
         private readonly FlowLayoutPanel _rightFilters;
         private readonly TextEdit _txtSearch;
+        private readonly DriveButton _btnAiSearch;
+        private decimal? _aiMaxPrice;
+        private string? _aiCity;
         private readonly DriveChip _chkAutoOnly;
         private readonly DriveChip _chkAvailOnly;
         private readonly DriveChip _btnViewCards;
@@ -37,9 +42,10 @@ namespace RentACar.UI.Controls
         protected override string TitleKey => "Menu_Fleet";
         protected override string SubtitleKey => "Page_Fleet_Sub";
 
-        public FleetControl(AppServices services)
+        public FleetControl(AppServices services, IAiService ai)
         {
             _services = services;
+            _ai = ai;
 
             // Animated Cards / Table pill toggle in right toolbar
             _btnViewTable = new DriveChip
@@ -88,15 +94,19 @@ namespace RentACar.UI.Controls
                 Padding = new Padding(0, 4, 0, 0)
             };
 
-            _txtSearch = new TextEdit { Width = 240, Height = 32, Margin = new Padding(8, 1, 0, 0) };
+            _txtSearch = new TextEdit { Width = 220, Height = 32, Margin = new Padding(8, 1, 0, 0) };
             _txtSearch.Properties.Appearance.Font = new Font("Segoe UI", 9.5f);
-            _txtSearch.EditValueChanged += (_, _) => ApplyFilter();
+            _txtSearch.EditValueChanged += (_, _) => { _aiMaxPrice = null; _aiCity = null; ApplyFilter(); };
+
+            _btnAiSearch = new DriveButton { Size = new Size(106, 32), CornerRadius = 16, ButtonStyle = DriveButtonStyle.Primary, Text = "✨ AI", Margin = new Padding(8, 0, 0, 0) };
+            _btnAiSearch.Click += async (_, _) => await RunAiSearchAsync();
 
             _chkAvailOnly = new DriveChip { Height = 32, Margin = new Padding(8, 0, 0, 0) };
             _chkAutoOnly = new DriveChip { Height = 32, Margin = new Padding(8, 0, 0, 0) };
             _chkAvailOnly.CheckedChanged += (_, _) => ApplyFilter();
             _chkAutoOnly.CheckedChanged += (_, _) => ApplyFilter();
 
+            _rightFilters.Controls.Add(_btnAiSearch);
             _rightFilters.Controls.Add(_txtSearch);
             _rightFilters.Controls.Add(_chkAvailOnly);
             _rightFilters.Controls.Add(_chkAutoOnly);
@@ -299,7 +309,11 @@ namespace RentACar.UI.Controls
                     return false;
                 if (_chkAvailOnly.Checked && v.Status != VehicleStatus.Available)
                     return false;
-                if (!string.IsNullOrEmpty(q))
+                if (_aiMaxPrice.HasValue && v.DailyPrice > _aiMaxPrice.Value)
+                    return false;
+                if (!string.IsNullOrEmpty(_aiCity) && !v.Branch.City.Contains(_aiCity, StringComparison.OrdinalIgnoreCase))
+                    return false;
+                if (!string.IsNullOrEmpty(q) && !_aiMaxPrice.HasValue && string.IsNullOrEmpty(_aiCity))
                 {
                     bool hit = v.Plate.ToLowerInvariant().Contains(q) ||
                                v.CarModel.Brand.Name.ToLowerInvariant().Contains(q) ||
@@ -314,6 +328,33 @@ namespace RentACar.UI.Controls
             var items = filtered.Select(v => ToCardItem(v, lm)).ToList();
             Grid.DataSource = items;
             _lblCount.Text = lm.Get("Fleet_Count", items.Count);
+        }
+
+        private async Task RunAiSearchAsync()
+        {
+            string query = _txtSearch.Text.Trim();
+            if (string.IsNullOrEmpty(query)) return;
+            _btnAiSearch.Enabled = false;
+            try
+            {
+                var f = await _ai.ParseFleetSearchAsync(query);
+                _selectedCategory = f.Category ?? "ALL";
+                foreach (DriveChip chip in _categoryChips.Controls)
+                    if (chip.Tag is string tag) chip.Checked = string.Equals(tag, _selectedCategory, StringComparison.OrdinalIgnoreCase);
+
+                _chkAutoOnly.Checked = string.Equals(f.Transmission, "Automatic", StringComparison.OrdinalIgnoreCase);
+                _aiMaxPrice = f.MaxDailyPrice;
+                _aiCity = f.City;
+                ApplyFilter();
+            }
+            catch (Exception ex)
+            {
+                UiMessages.ShowError(ex);
+            }
+            finally
+            {
+                _btnAiSearch.Enabled = true;
+            }
         }
 
         private static VehicleCardItem ToCardItem(Vehicle v, LanguageManager lm)

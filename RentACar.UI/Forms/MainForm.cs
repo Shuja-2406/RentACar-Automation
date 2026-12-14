@@ -3,6 +3,7 @@ using DevExpress.Utils.Animation;
 using DevExpress.XtraBars.Alerter;
 using DevExpress.XtraBars.Navigation;
 using DevExpress.XtraEditors;
+using RentACar.AI.Services;
 using RentACar.Business.Services;
 using RentACar.Entities.Enums;
 using RentACar.Entities.Models;
@@ -15,7 +16,12 @@ namespace RentACar.UI.Forms
     public class MainForm : XtraForm, ILocalizable
     {
         private readonly AppServices _services;
+        private readonly IAiService _ai;
         private readonly User _currentUser;
+        private DashboardOverviewControl _dashboardCtrl = null!;
+        private FleetControl _fleetCtrl = null!;
+        private NewRentalWizardControl _wizardCtrl = null!;
+        private VehicleReturnControl _returnCtrl = null!;
 
         private readonly DriveSidebar _sidebar;
         private readonly DriveSidebar.SidebarGroupHeader _grpOperations;
@@ -51,9 +57,10 @@ namespace RentACar.UI.Forms
         private FormWindowState _prevWindowState = FormWindowState.Normal;
         private Rectangle _prevBounds;
 
-        public MainForm(AppServices services, User currentUser)
+        public MainForm(AppServices services, IAiService ai, User currentUser)
         {
             _services = services;
+            _ai = ai;
             _currentUser = currentUser;
 
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -273,19 +280,48 @@ namespace RentACar.UI.Forms
 
         private void RegisterPages()
         {
-            AddPage("dashboard", new DashboardOverviewControl(_services, _currentUser.FullName, NavigateTo));
-            AddPage("fleet", new FleetControl(_services));
+            _dashboardCtrl = new DashboardOverviewControl(_services, _currentUser.FullName, NavigateTo);
+            _fleetCtrl = new FleetControl(_services, _ai);
+            _wizardCtrl = new NewRentalWizardControl(_services, _currentUser.Id);
+            _returnCtrl = new VehicleReturnControl(_services, _ai);
+            var aiCtrl = new AiAssistantControl(_services, _ai);
+
+            void OpenWizardForVehicle(Vehicle v)
+            {
+                _wizardCtrl.PreselectVehicle(v);
+                NavigateTo("new_rental");
+            }
+
+            _fleetCtrl.RentVehicleRequested += (_, v) => OpenWizardForVehicle(v);
+            aiCtrl.RentVehicleRequested += (_, v) => OpenWizardForVehicle(v);
+
+            _wizardCtrl.RentalCreated += async (_, r) =>
+            {
+                await _dashboardCtrl.RefreshAsync();
+                await _fleetCtrl.LoadDataAsync();
+                await _returnCtrl.LoadDataAsync();
+                _alertControl.Show(this, LanguageManager.Instance.Get("Menu_NewRental"), $"#{r.Id} — ₺{r.TotalAmount:N0}");
+            };
+
+            _returnCtrl.ReturnCompleted += async (_, res) =>
+            {
+                await _dashboardCtrl.RefreshAsync();
+                await _fleetCtrl.LoadDataAsync();
+                _alertControl.Show(this, LanguageManager.Instance.Get("Menu_Returns"), $"{res.Rental.Vehicle.Plate}");
+            };
+
+            AddPage("dashboard", _dashboardCtrl);
+            AddPage("fleet", _fleetCtrl);
             AddPage("customers", new CustomersControl(_services));
+            AddPage("reservations", new ReservationsControl(_services));
+            AddPage("new_rental", _wizardCtrl);
+            AddPage("returns", _returnCtrl);
+            AddPage("payments", new PaymentsControl(_services));
+            AddPage("maintenance", new MaintenanceControl(_services));
+            AddPage("ai", aiCtrl);
             AddPage("lookups", new LookupsControl(_services));
             AddPage("users", new UsersControl(_services, _currentUser.Id));
-
-            AddPage("reservations", CreateModulePlaceholder("Menu_Reservations"));
-            AddPage("new_rental", CreateModulePlaceholder("Menu_NewRental"));
-            AddPage("returns", CreateModulePlaceholder("Menu_Returns"));
-            AddPage("payments", CreateModulePlaceholder("Menu_Payments"));
-            AddPage("maintenance", CreateModulePlaceholder("Menu_Maintenance"));
             AddPage("reports", CreateModulePlaceholder("Menu_Reports"));
-            AddPage("ai", CreateModulePlaceholder("Menu_AiAssistant"));
         }
 
         private void AddPage(string key, Control content)

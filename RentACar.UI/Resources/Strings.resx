@@ -210,4 +210,43 @@
   <data name="Err_VehicleNotFound" xml:space="preserve"><value>Vehicle not found.</value></data>
   <data name="Err_RentalNotFound" xml:space="preserve"><value>Rental not found.</value></data>
   <data name="Err_Database" xml:space="preserve"><value>The database could not complete the operation. Please check your input and try again.</value></data>
+  <data name="Page_NewRental_Sub" xml:space="preserve"><value>5-step guided rental wizard with live Strategy pricing</value></data>
+  <data name="Page_Returns_Sub" xml:space="preserve"><value>Process vehicle returns, late fees, fuel charges and AI damage summaries</value></data>
+  <data name="Page_Reservations_Sub" xml:space="preserve"><value>Visual fleet timeline — drag reservations to reschedule with overlap checks</value></data>
+  <data name="Page_Payments_Sub" xml:space="preserve"><value>All rental, deposit and penalty payments with live totals</value></data>
+  <data name="Page_Maintenance_Sub" xml:space="preserve"><value>Track vehicle service logs and maintenance status</value></data>
+  <data name="Page_Ai_Sub" xml:space="preserve"><value>Ask in plain English or Turkish — grounded on your live available fleet</value></data>
+  <data name="Wiz_Step1" xml:space="preserve"><value>Dates &amp; Branch</value></data>
+  <data name="Wiz_Step2" xml:space="preserve"><value>Vehicle</value></data>
+  <data name="Wiz_Step3" xml:space="preserve"><value>Customer</value></data>
+  <data name="Wiz_Step4" xml:space="preserve"><value>Extras</value></data>
+  <data name="Wiz_Step5" xml:space="preserve"><value>Payment</value></data>
+  <data name="Wiz_Back" xml:space="preserve"><value>← Back</value></data>
+  <data name="Wiz_Next" xml:space="preserve"><value>Next →</value></data>
+  <data name="Wiz_Confirm" xml:space="preserve"><value>Confirm Rental</value></data>
+  <data name="Wiz_FuelOut" xml:space="preserve"><value>Fuel level out (%)</value></data>
+  <data name="Wiz_Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Wiz_PayMethod" xml:space="preserve"><value>Payment method</value></data>
+  <data name="Wiz_NoCar" xml:space="preserve"><value>Select a vehicle to preview quote</value></data>
+  <data name="Wiz_StrategyAdj" xml:space="preserve"><value>Pricing adjustment</value></data>
+  <data name="Wiz_CorpDiscount" xml:space="preserve"><value>Corporate discount (-15%)</value></data>
+  <data name="Wiz_Success" xml:space="preserve"><value>Rental created for {0}. Total: {1}</value></data>
+  <data name="Pricing_Standard" xml:space="preserve"><value>Standard Rate</value></data>
+  <data name="Pricing_Weekend" xml:space="preserve"><value>Weekend Rate (+15%)</value></data>
+  <data name="Pricing_LongTerm" xml:space="preserve"><value>Long-Term Rate (-15%)</value></data>
+  <data name="Ret_NoneSelected" xml:space="preserve"><value>Select an active rental from the list</value></data>
+  <data name="Ret_FuelIn" xml:space="preserve"><value>Return fuel level</value></data>
+  <data name="Ret_LateFee" xml:space="preserve"><value>Late fee</value></data>
+  <data name="Ret_FuelCharge" xml:space="preserve"><value>Fuel charge</value></data>
+  <data name="Ret_DamageNotes" xml:space="preserve"><value>Damage notes (optional)</value></data>
+  <data name="Ret_AiSummarize" xml:space="preserve"><value>✨ AI Summarize</value></data>
+  <data name="Ret_CompleteBtn" xml:space="preserve"><value>Complete Vehicle Return</value></data>
+  <data name="Ret_CompletedMsg" xml:space="preserve"><value>Vehicle {0} returned successfully. Extra fees: {1}</value></data>
+  <data name="Ret_MaintDue" xml:space="preserve"><value>Warning: Over 10,000 km since last service — maintenance is due!</value></data>
+  <data name="Res_New" xml:space="preserve"><value>+ New Reservation</value></data>
+  <data name="Res_Cancel" xml:space="preserve"><value>Cancel Reservation</value></data>
+  <data name="Maint_Complete" xml:space="preserve"><value>Complete Service</value></data>
+  <data name="Ai_Welcome" xml:space="preserve"><value>Hello! Describe your trip (passengers, city, budget, transmission) and I will recommend the best available cars from your live database.</value></data>
+  <data name="Ai_Send" xml:space="preserve"><value>Ask AI →</value></data>
+  <data name="Ai_Placeholder" xml:space="preserve"><value>e.g. Family of 5 going to Antalya for 4 days, automatic, under 3500 TL...</value></data>
 </root>
