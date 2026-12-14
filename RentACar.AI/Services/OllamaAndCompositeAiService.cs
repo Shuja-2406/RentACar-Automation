@@ -126,9 +126,10 @@ namespace RentACar.AI.Services
             string severity = high ? "High" : med ? "Medium" : "Low";
             decimal cost = high ? 12500m : med ? 5500m : 1800m;
 
+            string cleanNotes = (rawNotes ?? string.Empty).Trim();
             string summary = isTurkish
-                ? $"İade kontrolünde bildirilen hasar özeti ({severity} seviye): {rawNotes.Trim()}. Teknik servis incelemesi ve onarım planlaması önerilir."
-                : $"Return inspection summary ({severity} severity): {rawNotes.Trim()}. Workshop inspection and repair scheduling recommended.";
+                ? $"İade kontrolünde bildirilen hasar özeti ({severity} seviye): {cleanNotes}. Teknik servis incelemesi ve onarım planlaması önerilir."
+                : $"Return inspection summary ({severity} severity): {cleanNotes}. Workshop inspection and repair scheduling recommended.";
 
             return Task.FromResult(new DamageSummaryResult(summary, severity, cost, ProviderName));
         }
@@ -137,11 +138,11 @@ namespace RentACar.AI.Services
         {
             string s = (q ?? string.Empty).ToLowerInvariant();
             string? cat =
-                s.Contains("suv") || s.Contains("jeep") ? "SUV" :
-                s.Contains("lux") || s.Contains("lüks") || s.Contains("luks") || s.Contains("vip") || s.Contains("bmw") || s.Contains("mercedes") ? "Luxury" :
+                s.Contains("suv") || s.Contains("jeep") || s.Contains("urus") ? "SUV" :
+                s.Contains("lux") || s.Contains("lüks") || s.Contains("luks") || s.Contains("vip") || s.Contains("bmw") || s.Contains("mercedes") || s.Contains("lamborghini") || s.Contains("lambo") || s.Contains("huracan") || s.Contains("supercar") ? "Luxury" :
                 s.Contains("van") || s.Contains("minib") || s.Contains("family") || s.Contains("aile") || s.Contains("7") || s.Contains("8") ? "Van" :
-                s.Contains("econ") || s.Contains("ekonom") || s.Contains("cheap") || s.Contains("ucuz") ? "Economy" :
-                s.Contains("compact") || s.Contains("kompakt") || s.Contains("sedan") ? "Compact" : null;
+                s.Contains("econ") || s.Contains("ekonom") || s.Contains("cheap") || s.Contains("ucuz") || s.Contains("swift") || s.Contains("suzuki") ? "Economy" :
+                s.Contains("compact") || s.Contains("kompakt") || s.Contains("sedan") || s.Contains("vitara") ? "Compact" : null;
 
             string? trans =
                 s.Contains("auto") || s.Contains("otomatik") ? nameof(TransmissionType.Automatic) :

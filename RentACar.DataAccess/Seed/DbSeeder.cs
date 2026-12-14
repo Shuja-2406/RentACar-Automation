@@ -15,6 +15,7 @@ namespace RentACar.DataAccess.Seed
                 await SeedInitialDataAsync(db);
             }
             await SeedAdditionalBrandsAsync(db);
+            await MigratePeugeotRenaultToSuzukiLamborghiniAsync(db);
         }
 
         private static async Task SeedInitialDataAsync(AppDbContext db)
@@ -47,25 +48,25 @@ namespace RentACar.DataAccess.Seed
             await db.SaveChangesAsync();
 
             // 4. Brands & Models
-            var renault = new Brand { Name = "Renault" };
+            var suzuki = new Brand { Name = "Suzuki" };
             var fiat = new Brand { Name = "Fiat" };
             var toyota = new Brand { Name = "Toyota" };
-            var peugeot = new Brand { Name = "Peugeot" };
+            var lamborghini = new Brand { Name = "Lamborghini" };
             var bmw = new Brand { Name = "BMW" };
             var mercedes = new Brand { Name = "Mercedes-Benz" };
-            await db.Brands.AddRangeAsync(renault, fiat, toyota, peugeot, bmw, mercedes);
+            await db.Brands.AddRangeAsync(suzuki, fiat, toyota, lamborghini, bmw, mercedes);
             await db.SaveChangesAsync();
 
             var models = new List<CarModel>
             {
-                new() { BrandId = renault.Id, Name = "Clio" },
-                new() { BrandId = renault.Id, Name = "Megane" },
+                new() { BrandId = suzuki.Id, Name = "Swift" },
+                new() { BrandId = suzuki.Id, Name = "Vitara" },
                 new() { BrandId = fiat.Id, Name = "Egea" },
                 new() { BrandId = fiat.Id, Name = "500" },
                 new() { BrandId = toyota.Id, Name = "Corolla" },
                 new() { BrandId = toyota.Id, Name = "C-HR" },
-                new() { BrandId = peugeot.Id, Name = "2008" },
-                new() { BrandId = peugeot.Id, Name = "3008" },
+                new() { BrandId = lamborghini.Id, Name = "Urus" },
+                new() { BrandId = lamborghini.Id, Name = "Huracan" },
                 new() { BrandId = bmw.Id, Name = "320i" },
                 new() { BrandId = bmw.Id, Name = "X5" },
                 new() { BrandId = mercedes.Id, Name = "C200" },
@@ -78,20 +79,20 @@ namespace RentACar.DataAccess.Seed
             var today = DateTime.Today;
             var vehicles = new List<Vehicle>
             {
-                MakeVehicle("34DNV101", models[0], catEconomy, branches[0], 2024, "White", FuelType.Gasoline, TransmissionType.Automatic, 5, 2, 18400, 1250m, VehicleStatus.Available, today.AddDays(180), today.AddDays(240)),
-                MakeVehicle("34DNV102", models[0], catEconomy, branches[1], 2023, "Silver", FuelType.Gasoline, TransmissionType.Manual, 5, 2, 34200, 1150m, VehicleStatus.Available, today.AddDays(8), today.AddDays(120)),
+                MakeVehicle("34DNV101", models[0], catEconomy, branches[0], 2024, "Pearl Red", FuelType.Hybrid, TransmissionType.Automatic, 5, 2, 14400, 1200m, VehicleStatus.Available, today.AddDays(180), today.AddDays(240)),
+                MakeVehicle("34DNV102", models[0], catEconomy, branches[1], 2024, "Silver", FuelType.Gasoline, TransmissionType.Manual, 5, 2, 22200, 1100m, VehicleStatus.Available, today.AddDays(8), today.AddDays(120)),
                 MakeVehicle("34DNV103", models[2], catEconomy, branches[0], 2024, "Grey", FuelType.Diesel, TransmissionType.Manual, 5, 3, 21500, 1200m, VehicleStatus.Available, today.AddDays(150), today.AddDays(200)),
                 MakeVehicle("34DNV104", models[2], catEconomy, branches[2], 2024, "Blue", FuelType.Diesel, TransmissionType.Automatic, 5, 3, 15200, 1300m, VehicleStatus.Rented, today.AddDays(220), today.AddDays(300)),
                 MakeVehicle("34DNV105", models[3], catEconomy, branches[2], 2024, "Red", FuelType.Hybrid, TransmissionType.Automatic, 4, 2, 9800, 1350m, VehicleStatus.Available, today.AddDays(190), today.AddDays(250)),
-                MakeVehicle("06DNV201", models[1], catCompact, branches[1], 2024, "Black", FuelType.Diesel, TransmissionType.Automatic, 5, 4, 24100, 1600m, VehicleStatus.Available, today.AddDays(140), today.AddDays(180)),
-                MakeVehicle("06DNV202", models[1], catCompact, branches[0], 2023, "White", FuelType.Gasoline, TransmissionType.Automatic, 5, 4, 38900, 1550m, VehicleStatus.Reserved, today.AddDays(95), today.AddDays(150)),
+                MakeVehicle("06DNV201", models[1], catCompact, branches[1], 2024, "Graphite Grey", FuelType.Hybrid, TransmissionType.Automatic, 5, 4, 18100, 1700m, VehicleStatus.Available, today.AddDays(140), today.AddDays(180)),
+                MakeVehicle("06DNV202", models[1], catCompact, branches[0], 2024, "Pearl White", FuelType.Hybrid, TransmissionType.Automatic, 5, 4, 24900, 1650m, VehicleStatus.Reserved, today.AddDays(95), today.AddDays(150)),
                 MakeVehicle("34DNV203", models[4], catCompact, branches[0], 2024, "Pearl White", FuelType.Hybrid, TransmissionType.Automatic, 5, 4, 14300, 1750m, VehicleStatus.Available, today.AddDays(210), today.AddDays(280)),
                 MakeVehicle("07DNV204", models[4], catCompact, branches[2], 2024, "Silver", FuelType.Hybrid, TransmissionType.Automatic, 5, 4, 16700, 1750m, VehicleStatus.Available, today.AddDays(200), today.AddDays(260)),
                 MakeVehicle("34DNV205", models[4], catCompact, branches[1], 2023, "Blue", FuelType.Gasoline, TransmissionType.Manual, 5, 4, 41200, 1500m, VehicleStatus.Maintenance, today.AddDays(5), today.AddDays(90)),
-                MakeVehicle("34DNV301", models[6], catSuv, branches[0], 2024, "Electric Blue", FuelType.Hybrid, TransmissionType.Automatic, 5, 4, 12500, 2350m, VehicleStatus.Available, today.AddDays(240), today.AddDays(310)),
-                MakeVehicle("07DNV302", models[6], catSuv, branches[2], 2024, "Orange", FuelType.Gasoline, TransmissionType.Automatic, 5, 4, 11200, 2300m, VehicleStatus.Available, today.AddDays(210), today.AddDays(290)),
-                MakeVehicle("34DNV303", models[7], catSuv, branches[0], 2024, "Dark Grey", FuelType.Diesel, TransmissionType.Automatic, 5, 5, 19800, 2650m, VehicleStatus.Rented, today.AddDays(175), today.AddDays(230)),
-                MakeVehicle("06DNV304", models[7], catSuv, branches[1], 2023, "White", FuelType.Diesel, TransmissionType.Automatic, 5, 5, 29400, 2550m, VehicleStatus.Available, today.AddDays(160), today.AddDays(220)),
+                MakeVehicle("34DNV301", models[6], catSuv, branches[0], 2025, "Nero Noctis", FuelType.Gasoline, TransmissionType.Automatic, 5, 4, 4500, 14500m, VehicleStatus.Available, today.AddDays(240), today.AddDays(310)),
+                MakeVehicle("07DNV302", models[6], catSuv, branches[2], 2025, "Matte Black", FuelType.Gasoline, TransmissionType.Automatic, 5, 4, 3200, 14800m, VehicleStatus.Available, today.AddDays(210), today.AddDays(290)),
+                MakeVehicle("34DNV303", models[7], catLuxury, branches[0], 2025, "Rosso Mars", FuelType.Gasoline, TransmissionType.Automatic, 2, 2, 2800, 18500m, VehicleStatus.Rented, today.AddDays(175), today.AddDays(230)),
+                MakeVehicle("06DNV304", models[7], catLuxury, branches[1], 2025, "Rosso Mars", FuelType.Gasoline, TransmissionType.Automatic, 2, 2, 3400, 18200m, VehicleStatus.Available, today.AddDays(160), today.AddDays(220)),
                 MakeVehicle("34DNV305", models[5], catSuv, branches[0], 2024, "Red", FuelType.Hybrid, TransmissionType.Automatic, 5, 3, 13600, 2400m, VehicleStatus.Available, today.AddDays(250), today.AddDays(320)),
                 MakeVehicle("07DNV306", models[5], catSuv, branches[2], 2024, "Silver", FuelType.Hybrid, TransmissionType.Automatic, 5, 3, 15400, 2400m, VehicleStatus.Available, today.AddDays(230), today.AddDays(290)),
                 MakeVehicle("34DNV401", models[8], catLuxury, branches[0], 2024, "Sapphire Black", FuelType.Gasoline, TransmissionType.Automatic, 5, 4, 8900, 4600m, VehicleStatus.Available, today.AddDays(300), today.AddDays(340)),
@@ -308,6 +309,97 @@ namespace RentACar.DataAccess.Seed
             };
             await db.Vehicles.AddRangeAsync(newVehicles);
             await db.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// In-place migration for existing databases: replaces Renault (Clio/Megane) with Suzuki (Swift/Vitara)
+        /// and Peugeot (2008/3008) with Lamborghini (Urus/Huracan) while preserving all rental & reservation history.
+        /// </summary>
+        private static async Task MigratePeugeotRenaultToSuzukiLamborghiniAsync(AppDbContext db)
+        {
+            bool changed = false;
+            var categories = await db.Categories.ToDictionaryAsync(c => c.Name);
+
+            var renault = await db.Brands.Include(b => b.Models).FirstOrDefaultAsync(b => b.Name == "Renault");
+            if (renault != null)
+            {
+                renault.Name = "Suzuki";
+                foreach (var m in renault.Models)
+                {
+                    if (m.Name == "Clio")
+                    {
+                        m.Name = "Swift";
+                        var cars = await db.Vehicles.Where(v => v.CarModelId == m.Id).ToListAsync();
+                        foreach (var v in cars)
+                        {
+                            v.Color = "Pearl Red";
+                            v.FuelType = FuelType.Hybrid;
+                            v.DailyPrice = 1200m;
+                            v.Image = null;
+                        }
+                    }
+                    else if (m.Name == "Megane")
+                    {
+                        m.Name = "Vitara";
+                        var cars = await db.Vehicles.Where(v => v.CarModelId == m.Id).ToListAsync();
+                        foreach (var v in cars)
+                        {
+                            v.Color = "Graphite Grey";
+                            v.FuelType = FuelType.Hybrid;
+                            v.DailyPrice = 1700m;
+                            v.Image = null;
+                        }
+                    }
+                }
+                changed = true;
+            }
+
+            var peugeot = await db.Brands.Include(b => b.Models).FirstOrDefaultAsync(b => b.Name == "Peugeot");
+            if (peugeot != null)
+            {
+                peugeot.Name = "Lamborghini";
+                foreach (var m in peugeot.Models)
+                {
+                    if (m.Name == "2008")
+                    {
+                        m.Name = "Urus";
+                        var cars = await db.Vehicles.Where(v => v.CarModelId == m.Id).ToListAsync();
+                        foreach (var v in cars)
+                        {
+                            v.Year = 2025;
+                            v.Color = "Nero Noctis";
+                            v.FuelType = FuelType.Gasoline;
+                            v.Transmission = TransmissionType.Automatic;
+                            v.Seats = 5;
+                            v.LuggageCount = 4;
+                            v.DailyPrice = 14500m;
+                            if (categories.TryGetValue("SUV", out var catSuv)) v.CategoryId = catSuv.Id;
+                            v.Image = null;
+                        }
+                    }
+                    else if (m.Name == "3008")
+                    {
+                        m.Name = "Huracan";
+                        var cars = await db.Vehicles.Where(v => v.CarModelId == m.Id).ToListAsync();
+                        foreach (var v in cars)
+                        {
+                            v.Year = 2025;
+                            v.Color = "Rosso Mars";
+                            v.FuelType = FuelType.Gasoline;
+                            v.Transmission = TransmissionType.Automatic;
+                            v.Seats = 2;
+                            v.LuggageCount = 2;
+                            v.DailyPrice = 18500m;
+                            if (categories.TryGetValue("Luxury", out var catLux)) v.CategoryId = catLux.Id;
+                            v.Image = null;
+                        }
+                    }
+                }
+                changed = true;
+            }
+
+            if (changed)
+                await db.SaveChangesAsync();
         }
 
         private static User CreateUser(string username, string password, string fullName, UserRole role)

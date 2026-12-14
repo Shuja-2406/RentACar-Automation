@@ -61,14 +61,14 @@ namespace RentACar.UI.Theming
             string modelKey = (vehicle.CarModel?.Name ?? string.Empty).Trim().ToLowerInvariant();
             string modelAsset = modelKey switch
             {
-                "clio" => "model_clio.jpg",
-                "megane" => "model_megane.jpg",
+                "swift" => "model_suzuki_swift.jpg",
+                "vitara" => "model_suzuki_vitara.jpg",
                 "egea" => "model_egea.jpg",
                 "500" => "model_500.jpg",
                 "corolla" => "model_corolla.jpg",
                 "c-hr" => "model_chr.jpg",
-                "2008" => "model_2008.jpg",
-                "3008" => "model_3008.jpg",
+                "urus" => "model_lambo_urus.jpg",
+                "huracan" or "huracán" => "model_lambo_huracan.jpg",
                 "320i" => "model_320i.jpg",
                 "x5" => "model_x5.jpg",
                 "c200" => "model_c200.jpg",
@@ -90,12 +90,12 @@ namespace RentACar.UI.Theming
 
             string fallback = (vehicle.Category?.Name ?? string.Empty).ToLowerInvariant() switch
             {
-                "economy" => "model_clio.jpg",
+                "economy" => "model_suzuki_swift.jpg",
                 "compact" => "model_corolla.jpg",
-                "suv" => "model_2008.jpg",
-                "luxury" => "model_320i.jpg",
+                "suv" => "model_lambo_urus.jpg",
+                "luxury" => "model_lambo_huracan.jpg",
                 "van" => "model_vito.jpg",
-                _ => "model_megane.jpg"
+                _ => "model_suzuki_vitara.jpg"
             };
             return DriveNovaTheme.LoadAssetImage(fallback);
         }

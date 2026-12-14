@@ -48,14 +48,14 @@ namespace RentACar.UI.Controls
 
         private readonly (string ModelFile, string Name, string Meta, string Price)[] _slides =
         {
+            ("model_lambo_huracan.jpg", "LAMBORGHINI HURACÁN · TECNICA", "V10 Gasoline · Automatic · Rosso Mars · Istanbul", "₺18,500 /day"),
+            ("model_lambo_urus.jpg", "LAMBORGHINI URUS · PERFORMANTE", "V8 Twin-Turbo · Automatic · Nero Noctis · Istanbul", "₺14,500 /day"),
             ("model_audi_q7.jpg", "AUDI Q7 · QUATTRO FLAGSHIP", "Diesel · Automatic · 7 Seats · Mythos Black", "₺6,800 /day"),
             ("model_x5.jpg", "BMW X5 · FLAGSHIP SUV", "3.0L Diesel · Automatic · 5 Seats · Istanbul Airport", "₺6,200 /day"),
             ("model_audi_a4.jpg", "AUDI A4 · S-LINE EXECUTIVE", "Hybrid · Automatic · Daytona Grey · Istanbul", "₺4,900 /day"),
             ("model_c200.jpg", "MERCEDES-BENZ C200 · LUXURY", "Hybrid · Automatic · Selenite Silver · Ankara", "₺4,800 /day"),
-            ("model_320i.jpg", "BMW 320i · EXECUTIVE SPORT", "2.0L Turbo · Automatic · Sapphire Black · Istanbul", "₺4,600 /day"),
             ("model_vw_golf.jpg", "VOLKSWAGEN GOLF · SPORT", "Gasoline · Automatic · Royal Red · Istanbul", "₺1,950 /day"),
-            ("model_honda_civic.jpg", "HONDA CIVIC · TOURING", "Gasoline · Automatic · Pearl White · Ankara", "₺1,850 /day"),
-            ("model_vito.jpg", "MERCEDES-BENZ VITO · VIP VAN", "Diesel · Automatic · 8 Seats · Obsidian Black", "₺3,400 /day")
+            ("model_suzuki_swift.jpg", "SUZUKI SWIFT · URBAN HYBRID", "Hybrid · Automatic · Pearl Red · Istanbul Airport", "₺1,200 /day")
         };
 
         public DashboardOverviewControl(AppServices services, string userFullName, Action<string> navigate)
