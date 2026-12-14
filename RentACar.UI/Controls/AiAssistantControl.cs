@@ -224,8 +224,8 @@ namespace RentACar.UI.Controls
         {
             var card = new BufferedPanel
             {
-                Size = new Size(240, 178),
-                Margin = new Padding(0, 0, 10, 6),
+                Size = new Size(252, 206),
+                Margin = new Padding(0, 0, 12, 8),
                 Padding = new Padding(10)
             };
             card.Paint += (_, e) =>
@@ -237,34 +237,46 @@ namespace RentACar.UI.Controls
                 e.Graphics.DrawPath(p, path);
             };
 
-            var pic = new PictureEdit { Location = new Point(10, 8), Size = new Size(220, 86), Image = VehicleImageResolver.Resolve(car) };
+            var pic = new PictureEdit { Location = new Point(10, 8), Size = new Size(232, 100), Image = VehicleImageResolver.Resolve(car) };
             pic.Properties.SizeMode = PictureSizeMode.Zoom;
             pic.Properties.ShowMenu = false;
             pic.Properties.Appearance.BackColor = Color.FromArgb(16, 18, 25);
             pic.Properties.Appearance.Options.UseBackColor = true;
 
-            var lbl = new LabelControl
+            var lblName = new LabelControl
             {
-                Text = $"{car.CarModel.Brand.Name} {car.CarModel.Name} · ₺{car.DailyPrice:N0}/d",
-                Location = new Point(10, 100),
+                Text = $"{car.CarModel.Brand.Name} {car.CarModel.Name}",
+                Location = new Point(10, 114),
                 AutoSizeMode = LabelAutoSizeMode.Vertical,
-                Width = 220
+                Width = 232
             };
-            lbl.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
-            lbl.Appearance.ForeColor = Color.White;
-            lbl.Appearance.BackColor = Color.Transparent;
+            lblName.Appearance.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            lblName.Appearance.ForeColor = Color.White;
+            lblName.Appearance.BackColor = Color.Transparent;
+            lblName.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
+
+            var lblPrice = new LabelControl
+            {
+                Text = AppCurrency.Instance.FormatPerDay(car.DailyPrice, LanguageManager.Instance.Get("Fleet_PerDay")),
+                Location = new Point(10, 136),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 232
+            };
+            lblPrice.Appearance.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            lblPrice.Appearance.ForeColor = DriveNovaTheme.Palette.PrimaryHover;
+            lblPrice.Appearance.BackColor = Color.Transparent;
 
             var btn = new DriveButton
             {
-                Location = new Point(10, 132),
-                Size = new Size(220, 34),
+                Location = new Point(10, 162),
+                Size = new Size(232, 34),
                 CornerRadius = 17,
                 ButtonStyle = DriveButtonStyle.Primary,
                 Text = LanguageManager.Instance.Get("Btn_Rent")
             };
             btn.Click += (_, _) => RentVehicleRequested?.Invoke(this, car);
 
-            card.Controls.AddRange(new Control[] { pic, lbl, btn });
+            card.Controls.AddRange(new Control[] { pic, lblName, lblPrice, btn });
             return card;
         }
 

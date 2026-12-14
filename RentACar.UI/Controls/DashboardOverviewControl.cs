@@ -46,16 +46,16 @@ namespace RentACar.UI.Controls
         private int _prevSlideIndex;
         private float _fadeAlpha = 1f;
 
-        private readonly (string ModelFile, string Name, string Meta, string Price)[] _slides =
+        private readonly (string ModelFile, string Name, string Meta, decimal TryPrice)[] _slides =
         {
-            ("model_lambo_huracan.jpg", "LAMBORGHINI HURACÁN · TECNICA", "V10 Gasoline · Automatic · Rosso Mars · Istanbul", "₺18,500 /day"),
-            ("model_lambo_urus.jpg", "LAMBORGHINI URUS · PERFORMANTE", "V8 Twin-Turbo · Automatic · Nero Noctis · Istanbul", "₺14,500 /day"),
-            ("model_audi_q7.jpg", "AUDI Q7 · QUATTRO FLAGSHIP", "Diesel · Automatic · 7 Seats · Mythos Black", "₺6,800 /day"),
-            ("model_x5.jpg", "BMW X5 · FLAGSHIP SUV", "3.0L Diesel · Automatic · 5 Seats · Istanbul Airport", "₺6,200 /day"),
-            ("model_audi_a4.jpg", "AUDI A4 · S-LINE EXECUTIVE", "Hybrid · Automatic · Daytona Grey · Istanbul", "₺4,900 /day"),
-            ("model_c200.jpg", "MERCEDES-BENZ C200 · LUXURY", "Hybrid · Automatic · Selenite Silver · Ankara", "₺4,800 /day"),
-            ("model_vw_golf.jpg", "VOLKSWAGEN GOLF · SPORT", "Gasoline · Automatic · Royal Red · Istanbul", "₺1,950 /day"),
-            ("model_suzuki_swift.jpg", "SUZUKI SWIFT · URBAN HYBRID", "Hybrid · Automatic · Pearl Red · Istanbul Airport", "₺1,200 /day")
+            ("model_lambo_huracan.jpg", "LAMBORGHINI HURACÁN · TECNICA", "V10 Gasoline · Automatic · Rosso Mars · Istanbul", 18500m),
+            ("model_lambo_urus.jpg", "LAMBORGHINI URUS · PERFORMANTE", "V8 Twin-Turbo · Automatic · Nero Noctis · Istanbul", 14500m),
+            ("model_audi_q7.jpg", "AUDI Q7 · QUATTRO FLAGSHIP", "Diesel · Automatic · 7 Seats · Mythos Black", 6800m),
+            ("model_x5.jpg", "BMW X5 · FLAGSHIP SUV", "3.0L Diesel · Automatic · 5 Seats · Istanbul Airport", 6200m),
+            ("model_audi_a4.jpg", "AUDI A4 · S-LINE EXECUTIVE", "Hybrid · Automatic · Daytona Grey · Istanbul", 4900m),
+            ("model_c200.jpg", "MERCEDES-BENZ C200 · LUXURY", "Hybrid · Automatic · Selenite Silver · Ankara", 4800m),
+            ("model_vw_golf.jpg", "VOLKSWAGEN GOLF · SPORT", "Gasoline · Automatic · Royal Red · Istanbul", 1950m),
+            ("model_suzuki_swift.jpg", "SUZUKI SWIFT · URBAN HYBRID", "Hybrid · Automatic · Pearl Red · Istanbul Airport", 1200m)
         };
 
         public DashboardOverviewControl(AppServices services, string userFullName, Action<string> navigate)
@@ -240,6 +240,7 @@ namespace RentACar.UI.Controls
             _carouselTimer.Start();
 
             LanguageManager.Instance.LanguageChanged += OnLangChanged;
+            AppCurrency.Instance.CurrencyChanged += OnCurrencyChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
             UpdateSlideTexts();
             ApplyTheme();
@@ -288,7 +289,7 @@ namespace RentACar.UI.Controls
             var s = _slides[_slideIndex];
             _lblCarName.Text = s.Name;
             _lblCarMeta.Text = s.Meta;
-            _lblCarPrice.Text = s.Price;
+            _lblCarPrice.Text = AppCurrency.Instance.FormatPerDay(s.TryPrice, LanguageManager.Instance.Get("Fleet_PerDay"));
             LayoutShowroomTexts();
         }
 
@@ -434,6 +435,13 @@ namespace RentACar.UI.Controls
         private void OnLangChanged(object? sender, EventArgs e)
         {
             ApplyLanguage();
+            UpdateSlideTexts();
+            _ = RefreshAsync();
+        }
+
+        private void OnCurrencyChanged(object? sender, EventArgs e)
+        {
+            UpdateSlideTexts();
             _ = RefreshAsync();
         }
 
@@ -474,7 +482,7 @@ namespace RentACar.UI.Controls
 
                 _revenueSeries.Points.Clear();
                 foreach (var pt in summary.MonthlyRevenue)
-                    _revenueSeries.Points.Add(new SeriesPoint(pt.MonthLabel, (double)pt.Revenue));
+                    _revenueSeries.Points.Add(new SeriesPoint(pt.MonthLabel, (double)AppCurrency.Instance.ConvertFromTry(pt.Revenue)));
                 if (_revenueSeries.View is BarSeriesView bv)
                     bv.Color = DriveNovaTheme.Palette.Primary;
                 _revenueChart.Animate();
@@ -493,6 +501,7 @@ namespace RentACar.UI.Controls
                 foreach (var bmp in _scaledSlideCache.Values) bmp.Dispose();
                 _scaledSlideCache.Clear();
                 LanguageManager.Instance.LanguageChanged -= OnLangChanged;
+                AppCurrency.Instance.CurrencyChanged -= OnCurrencyChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);
@@ -578,7 +587,7 @@ namespace RentACar.UI.Controls
                 MotionHelper.Animate(this, 600, p =>
                 {
                     decimal val = target * (decimal)p;
-                    _lblValue.Text = $"₺{val:N0}";
+                    _lblValue.Text = AppCurrency.Instance.Format(val);
                     _barProgress = ratio * p;
                     Invalidate();
                 });

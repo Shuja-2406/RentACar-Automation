@@ -35,7 +35,8 @@ namespace RentACar.UI.Controls
             AddCol("StartDate", "Col_Pickup", 100, FormatType.DateTime, "d");
             AddCol("EndDate", "Col_Return", 100, FormatType.DateTime, "d");
             AddCol("Km", "Col_Mileage", 90, FormatType.Numeric, "N0");
-            AddCol("Cost", "Col_Total", 105, FormatType.Numeric, "C0");
+            AddCol("Cost", "Col_Total", 105, FormatType.Numeric, "N0");
+            AppCurrency.Instance.AttachGridCurrency(MainGridView, "Cost");
 
             ApplyLanguage();
             Load += async (_, _) => await LoadDataAsync();

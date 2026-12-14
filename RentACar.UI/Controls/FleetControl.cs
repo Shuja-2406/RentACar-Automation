@@ -137,6 +137,8 @@ namespace RentACar.UI.Controls
 
             MainGridView.OptionsFind.AlwaysVisible = false;
             BuildTableColumns();
+            AppCurrency.Instance.AttachGridCurrency(MainGridView, "DailyPrice");
+            AppCurrency.Instance.CurrencyChanged += OnCurrencyChanged;
 
             // Showroom HTML/CSS TileView — strictly 3 large, clear cars per row
             _tileView = new TileView(Grid);
@@ -406,9 +408,9 @@ namespace RentACar.UI.Controls
                 TransmissionText = v.Transmission.Translate(),
                 Mileage = v.Mileage,
                 DailyPrice = v.DailyPrice,
-                DailyPriceText = $"₺{v.DailyPrice:N0}",
+                DailyPriceText = AppCurrency.Instance.Format(v.DailyPrice),
                 PerDayText = lm.Get("Fleet_PerDay"),
-                PriceLine = $"₺{v.DailyPrice:N0} {lm.Get("Fleet_PerDay")}",
+                PriceLine = AppCurrency.Instance.FormatPerDay(v.DailyPrice, lm.Get("Fleet_PerDay")),
                 SpecsLine = $"{lm.Get("Fleet_Seats", v.Seats)} · {lm.Get("Fleet_Bags", v.LuggageCount)} · {v.Transmission.Translate()} · {v.FuelType.Translate()}",
                 StatusText = v.Status.Translate(),
                 BadgeBgHex = badgeBg,
@@ -586,6 +588,15 @@ namespace RentACar.UI.Controls
 
             await _services.CreateVehicleService().DeleteAsync(selected.Id);
             await LoadDataAsync();
+        }
+
+        private void OnCurrencyChanged(object? sender, EventArgs e) => ApplyFilter();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                AppCurrency.Instance.CurrencyChanged -= OnCurrencyChanged;
+            base.Dispose(disposing);
         }
 
         public sealed class VehicleCardItem

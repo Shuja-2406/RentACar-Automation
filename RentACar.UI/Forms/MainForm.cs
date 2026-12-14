@@ -45,6 +45,7 @@ namespace RentACar.UI.Forms
         private readonly LabelControl _lblActiveSection;
         private readonly DriveButton _btnThemeMenu;
         private readonly DriveButton _btnLangToggle;
+        private readonly DriveButton _btnCurrencyToggle;
         private readonly DriveButton _btnFullscreen;
         private readonly LabelControl _lblUserPill;
         private readonly ContextMenuStrip _themeContextMenu;
@@ -184,10 +185,20 @@ namespace RentACar.UI.Forms
             };
             _btnLangToggle.Click += (_, _) => LanguageManager.Instance.ToggleLanguage();
 
+            _btnCurrencyToggle = new DriveButton
+            {
+                Size = new Size(86, 36),
+                CornerRadius = 9,
+                ButtonStyle = DriveButtonStyle.Secondary,
+                Margin = new Padding(8, 0, 0, 0)
+            };
+            _btnCurrencyToggle.Click += (_, _) => AppCurrency.Instance.ToggleCurrency();
+
             rightBar.Controls.Add(_btnFullscreen);
             rightBar.Controls.Add(_lblUserPill);
             rightBar.Controls.Add(_btnThemeMenu);
             rightBar.Controls.Add(_btnLangToggle);
+            rightBar.Controls.Add(_btnCurrencyToggle);
 
             _commandBar.Controls.Add(rightBar);
             _commandBar.Controls.Add(_lblActiveSection);
@@ -212,9 +223,11 @@ namespace RentACar.UI.Forms
             NavigateTo("dashboard");
 
             LanguageManager.Instance.LanguageChanged += OnLanguageChanged;
+            AppCurrency.Instance.CurrencyChanged += OnCurrencyChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
             ApplyShellTheme();
             ApplyLanguage();
+            UpdateCurrencyButton();
             MotionHelper.FadeIn(this, 240);
 
             Shown += async (_, _) => await ShowStartupAlertsAsync();
@@ -301,7 +314,7 @@ namespace RentACar.UI.Forms
                 await _dashboardCtrl.RefreshAsync();
                 await _fleetCtrl.LoadDataAsync();
                 await _returnCtrl.LoadDataAsync();
-                _alertControl.Show(this, LanguageManager.Instance.Get("Menu_NewRental"), $"#{r.Id} — ₺{r.TotalAmount:N0}");
+                _alertControl.Show(this, LanguageManager.Instance.Get("Menu_NewRental"), $"#{r.Id} — {AppCurrency.Instance.Format(r.TotalAmount)}");
             };
 
             _returnCtrl.ReturnCompleted += async (_, res) =>
@@ -375,6 +388,13 @@ namespace RentACar.UI.Forms
         }
 
         private void OnThemeChanged(object? sender, EventArgs e) => ApplyShellTheme();
+        private void OnCurrencyChanged(object? sender, EventArgs e) => UpdateCurrencyButton();
+
+        private void UpdateCurrencyButton()
+        {
+            _btnCurrencyToggle.Text = AppCurrency.Instance.IsUsd ? "$ USD" : "₺ TRY";
+            _btnCurrencyToggle.FitWidth(84, 32);
+        }
 
         private void ApplyShellTheme()
         {
@@ -384,6 +404,7 @@ namespace RentACar.UI.Forms
             _lblUserPill.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
             _btnThemeMenu.Invalidate();
             _btnLangToggle.Invalidate();
+            _btnCurrencyToggle.Invalidate();
             _btnFullscreen.Invalidate();
         }
 
@@ -457,6 +478,7 @@ namespace RentACar.UI.Forms
             {
                 _themeContextMenu.Dispose();
                 LanguageManager.Instance.LanguageChanged -= OnLanguageChanged;
+                AppCurrency.Instance.CurrencyChanged -= OnCurrencyChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);

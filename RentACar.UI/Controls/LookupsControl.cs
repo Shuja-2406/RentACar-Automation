@@ -55,6 +55,7 @@ namespace RentACar.UI.Controls
                 AddCol(gv, "DepositAmount", "Col_Deposit", 140);
                 AddCol(gv, "MinDriverAge", "Col_MinAge", 120);
                 AddCol(gv, "MinLicenseYears", "Col_MinLicense", 130);
+                AppCurrency.Instance.AttachGridCurrency(gv, "BaseDailyRate", "DepositAmount");
             });
             BuildTab<Branch>("Tab_Branches", gv =>
             {
@@ -67,6 +68,7 @@ namespace RentACar.UI.Controls
             {
                 AddCol(gv, "Name", "Col_Name", 240);
                 AddCol(gv, "PricePerDay", "Col_PricePerDay", 160);
+                AppCurrency.Instance.AttachGridCurrency(gv, "PricePerDay");
             });
 
             Controls.Add(_tabs);

@@ -250,7 +250,9 @@ namespace RentACar.UI.Controls
             Controls.Add(header);
 
             LanguageManager.Instance.LanguageChanged += OnLangChanged;
+            AppCurrency.Instance.CurrencyChanged += OnCurrencyChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
+            AppCurrency.Instance.AttachGridCurrency(_gvVehicles, "DailyPrice");
             ApplyTheme();
             ApplyLanguage();
             GoStep(0);
@@ -297,9 +299,7 @@ namespace RentACar.UI.Controls
                 }).ToList();
 
                 _extras = await _services.CreateRentalService().GetExtrasAsync();
-                _chkExtras.Items.Clear();
-                foreach (var ex in _extras)
-                    _chkExtras.Items.Add(ex, $"{ex.Name}  (+₺{ex.PricePerDay:N0}/day)", CheckState.Unchecked, true);
+                RefreshExtrasCaptions();
 
                 UpdateQuoteSummary();
             }
@@ -406,7 +406,7 @@ namespace RentACar.UI.Controls
                     method,
                     selectedExtraIds));
 
-                UiMessages.ShowInfo(LanguageManager.Instance.Get("Wiz_Success", _selectedVehicle.Plate, $"₺{rental.TotalAmount:N0}"));
+                UiMessages.ShowInfo(LanguageManager.Instance.Get("Wiz_Success", _selectedVehicle.Plate, AppCurrency.Instance.Format(rental.TotalAmount)));
                 RentalCreated?.Invoke(this, rental);
                 _selectedVehicle = null;
                 GoStep(0);
@@ -439,7 +439,7 @@ namespace RentACar.UI.Controls
                 _lblSumCustomer.Text = _selectedCustomer?.GetDisplayName() ?? "-";
                 _lblSumStrategy.Text = string.Empty;
                 _lblSumBreakdown.Text = string.Empty;
-                _lblSumTotal.Text = "₺0";
+                _lblSumTotal.Text = AppCurrency.Instance.Format(0m);
                 return;
             }
 
@@ -453,22 +453,23 @@ namespace RentACar.UI.Controls
             var start = _dtPickup.DateTime.Date;
             var end = _dtReturn.DateTime.Date > start ? _dtReturn.DateTime.Date : start.AddDays(1);
             var quote = _services.CreateRentalService().PreviewQuote(_selectedVehicle, custForQuote, start, end, GetSelectedExtras());
+            var cm = AppCurrency.Instance;
 
             _lblSumStrategy.Text = $"⚡ {lm.Get(quote.StrategyKey)}";
             var lines = new List<string>
             {
-                $"{quote.Days} × ₺{_selectedVehicle.DailyPrice:N0} = ₺{quote.BaseSubtotal:N0}"
+                $"{quote.Days} × {cm.Format(_selectedVehicle.DailyPrice)} = {cm.Format(quote.BaseSubtotal)}"
             };
             if (quote.StrategyAdjustment != 0)
-                lines.Add($"{lm.Get("Wiz_StrategyAdj")}: {(quote.StrategyAdjustment > 0 ? "+" : "")}₺{quote.StrategyAdjustment:N0}");
+                lines.Add($"{lm.Get("Wiz_StrategyAdj")}: {(quote.StrategyAdjustment > 0 ? "+" : "-")}{cm.Format(Math.Abs(quote.StrategyAdjustment))}");
             if (quote.CorporateDiscount > 0)
-                lines.Add($"{lm.Get("Wiz_CorpDiscount")}: -₺{quote.CorporateDiscount:N0}");
+                lines.Add($"{lm.Get("Wiz_CorpDiscount")}: -{cm.Format(quote.CorporateDiscount)}");
             if (quote.ExtrasTotal > 0)
-                lines.Add($"{lm.Get("Tab_Extras")}: +₺{quote.ExtrasTotal:N0}");
+                lines.Add($"{lm.Get("Tab_Extras")}: +{cm.Format(quote.ExtrasTotal)}");
 
             _lblSumBreakdown.Text = string.Join("\n", lines);
-            _lblSumTotal.Text = $"₺{quote.TotalAmount:N0}";
-            _lblConfirmSummary.Text = $"{_lblSumCar.Text}\n{_lblSumCustomer.Text}\n{start:d} → {end:d}\n\n{_lblSumBreakdown.Text}\n\nTOTAL: ₺{quote.TotalAmount:N0}";
+            _lblSumTotal.Text = cm.Format(quote.TotalAmount);
+            _lblConfirmSummary.Text = $"{_lblSumCar.Text}\n{_lblSumCustomer.Text}\n{start:d} → {end:d}\n\n{_lblSumBreakdown.Text}\n\nTOTAL: {cm.Format(quote.TotalAmount)}";
         }
 
         private LabelControl MakeFieldCap(string resKey, int x, int y)
@@ -499,6 +500,21 @@ namespace RentACar.UI.Controls
 
         private void OnLangChanged(object? sender, EventArgs e) => ApplyLanguage();
 
+        private void OnCurrencyChanged(object? sender, EventArgs e)
+        {
+            RefreshExtrasCaptions();
+            UpdateQuoteSummary();
+        }
+
+        private void RefreshExtrasCaptions()
+        {
+            var checkedIds = GetSelectedExtras().Select(e => e.Id).ToHashSet();
+            var perDay = LanguageManager.Instance.Get("Fleet_PerDay");
+            _chkExtras.Items.Clear();
+            foreach (var ex in _extras)
+                _chkExtras.Items.Add(ex, $"{ex.Name}  (+{AppCurrency.Instance.Format(ex.PricePerDay)} {perDay})", checkedIds.Contains(ex.Id) ? CheckState.Checked : CheckState.Unchecked, true);
+        }
+
         public void ApplyLanguage()
         {
             var lm = LanguageManager.Instance;
@@ -521,6 +537,7 @@ namespace RentACar.UI.Controls
             if (disposing)
             {
                 LanguageManager.Instance.LanguageChanged -= OnLangChanged;
+                AppCurrency.Instance.CurrencyChanged -= OnCurrencyChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);

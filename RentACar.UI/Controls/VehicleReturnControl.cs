@@ -165,6 +165,7 @@ namespace RentACar.UI.Controls
             Controls.Add(header);
 
             LanguageManager.Instance.LanguageChanged += OnLangChanged;
+            AppCurrency.Instance.CurrencyChanged += OnCurrencyChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
             ApplyTheme();
             ApplyLanguage();
@@ -249,7 +250,7 @@ namespace RentACar.UI.Controls
             int missingFuel = Math.Max(0, _selectedRental.FuelOut - _trkFuel.Value);
             decimal fuelCharge = Math.Round(missingFuel * 12m, 2);
 
-            _lblFees.Text = $"{lm.Get("Ret_LateFee")} ({extraDays}d): ₺{lateFee:N0}   |   {lm.Get("Ret_FuelCharge")}: ₺{fuelCharge:N0}";
+            _lblFees.Text = $"{lm.Get("Ret_LateFee")} ({extraDays}d): {AppCurrency.Instance.Format(lateFee)}   |   {lm.Get("Ret_FuelCharge")}: {AppCurrency.Instance.Format(fuelCharge)}";
         }
 
         private async Task RunAiDamageSummaryAsync()
@@ -319,6 +320,7 @@ namespace RentACar.UI.Controls
         }
 
         private void OnLangChanged(object? sender, EventArgs e) => ApplyLanguage();
+        private void OnCurrencyChanged(object? sender, EventArgs e) => RecalcFees();
 
         public void ApplyLanguage()
         {
@@ -340,6 +342,7 @@ namespace RentACar.UI.Controls
             if (disposing)
             {
                 LanguageManager.Instance.LanguageChanged -= OnLangChanged;
+                AppCurrency.Instance.CurrencyChanged -= OnCurrencyChanged;
                 DriveNovaTheme.ThemeChanged -= OnThemeChanged;
             }
             base.Dispose(disposing);

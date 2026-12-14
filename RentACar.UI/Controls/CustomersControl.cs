@@ -43,6 +43,8 @@ namespace RentACar.UI.Controls
             Grid.LevelTree.Nodes.Add("Rentals", _detailView);
 
             BuildColumns();
+            AppCurrency.Instance.AttachGridCurrency(MainGridView, "TotalSpent");
+            AppCurrency.Instance.AttachGridCurrency(_detailView, "TotalAmount");
             ApplyLanguage();
             Load += async (_, _) => await LoadDataAsync();
         }

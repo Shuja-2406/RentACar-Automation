@@ -29,8 +29,18 @@ namespace RentACar.UI.Controls
             AddCol("VehicleInfo", "Col_Vehicle", 200);
             AddCol("Method", "Wiz_PayMethod", 120);
             AddCol("Type", "Col_Type", 110);
-            var amtCol = AddCol("Amount", "Col_Total", 130, FormatType.Numeric, "C0");
-            amtCol.Summary.Add(SummaryItemType.Sum, "Amount", "Σ = {0:C0}");
+            var amtCol = AddCol("Amount", "Col_Total", 130, FormatType.Numeric, "N0");
+            amtCol.Summary.Add(SummaryItemType.Sum, "Amount", "{0}");
+            AppCurrency.Instance.AttachGridCurrency(MainGridView, "Amount");
+            MainGridView.CustomDrawFooterCell += (_, e) =>
+            {
+                if (e.Column.FieldName == "Amount" && e.Info.Value != null &&
+                    decimal.TryParse(Convert.ToString(e.Info.Value, System.Globalization.CultureInfo.InvariantCulture),
+                        System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal sum))
+                {
+                    e.Info.DisplayText = $"Σ = {AppCurrency.Instance.Format(sum)}";
+                }
+            };
 
             ApplyLanguage();
             Load += async (_, _) => await LoadDataAsync();
