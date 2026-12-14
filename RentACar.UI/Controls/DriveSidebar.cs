@@ -17,6 +17,9 @@ namespace RentACar.UI.Controls
         private readonly List<SidebarGroupHeader> _groups = new();
         private string _selectedKey = string.Empty;
         private bool _collapsed;
+        private float _indicatorY = -1f;
+        private float _targetIndicatorY = -1f;
+        private bool _indicatorLoopActive;
         private const int ExpandedWidth = 252;
         private const int CollapsedWidth = 72;
 
@@ -48,7 +51,16 @@ namespace RentACar.UI.Controls
                 AutoScroll = true,
                 Padding = new Padding(10, 8, 10, 14)
             };
-            _scrollHost.Paint += (_, e) => DriveNovaTheme.PaintCarbonSurface(e.Graphics, _scrollHost.ClientRectangle);
+            _scrollHost.Paint += (_, e) =>
+            {
+                DriveNovaTheme.PaintCarbonSurface(e.Graphics, _scrollHost.ClientRectangle);
+                if (_indicatorY >= 0)
+                {
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    using var laser = new SolidBrush(DriveNovaTheme.Palette.PrimaryHover);
+                    e.Graphics.FillRectangle(laser, 3, (int)Math.Round(_indicatorY) + 9, 4, 24);
+                }
+            };
 
             Controls.Add(_scrollHost);
             Controls.Add(_header);
@@ -122,8 +134,36 @@ namespace RentACar.UI.Controls
         public void SelectKey(string key)
         {
             _selectedKey = key;
+            SidebarEntry? active = null;
             foreach (var e in _entries)
-                e.IsSelected = string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase);
+            {
+                bool match = string.Equals(e.Key, key, StringComparison.OrdinalIgnoreCase);
+                e.IsSelected = match;
+                if (match) active = e;
+            }
+
+            if (active != null)
+            {
+                _targetIndicatorY = active.Top;
+                if (_indicatorY < 0) _indicatorY = _targetIndicatorY;
+                else if (!_indicatorLoopActive)
+                {
+                    _indicatorLoopActive = true;
+                    MotionHelper.RunLoop(_scrollHost, dt =>
+                    {
+                        if (Math.Abs(_indicatorY - _targetIndicatorY) > 0.4f)
+                        {
+                            _indicatorY = MotionHelper.SmoothLerp(_indicatorY, _targetIndicatorY, 18f, dt);
+                            _scrollHost.Invalidate(new Rectangle(0, 0, 12, _scrollHost.Height));
+                            return true;
+                        }
+                        _indicatorY = _targetIndicatorY;
+                        _scrollHost.Invalidate(new Rectangle(0, 0, 12, _scrollHost.Height));
+                        _indicatorLoopActive = false;
+                        return false;
+                    });
+                }
+            }
         }
 
         public string? GetText(string key)

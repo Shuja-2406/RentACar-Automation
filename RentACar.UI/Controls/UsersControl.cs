@@ -75,6 +75,7 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             if (_btnToggleActive == null) return;
             _btnToggleActive.Text = lm.Get("Btn_ToggleActive");
+            _btnToggleActive.FitWidth(175);
             foreach (GridColumn col in MainGridView.Columns)
                 if (col.Tag is string rk) col.Caption = lm.Get(rk);
         }

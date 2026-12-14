@@ -48,11 +48,13 @@ namespace RentACar.UI.Controls
 
         private readonly (string ModelFile, string Name, string Meta, string Price)[] _slides =
         {
+            ("model_audi_q7.jpg", "AUDI Q7 · QUATTRO FLAGSHIP", "Diesel · Automatic · 7 Seats · Mythos Black", "₺6,800 /day"),
             ("model_x5.jpg", "BMW X5 · FLAGSHIP SUV", "3.0L Diesel · Automatic · 5 Seats · Istanbul Airport", "₺6,200 /day"),
-            ("model_320i.jpg", "BMW 320i · EXECUTIVE SPORT", "2.0L Turbo · Automatic · Sapphire Black · Istanbul", "₺4,600 /day"),
+            ("model_audi_a4.jpg", "AUDI A4 · S-LINE EXECUTIVE", "Hybrid · Automatic · Daytona Grey · Istanbul", "₺4,900 /day"),
             ("model_c200.jpg", "MERCEDES-BENZ C200 · LUXURY", "Hybrid · Automatic · Selenite Silver · Ankara", "₺4,800 /day"),
-            ("model_3008.jpg", "PEUGEOT 3008 · GT SUV", "Diesel · Automatic · 5 Seats · Dark Graphite", "₺2,650 /day"),
-            ("model_chr.jpg", "TOYOTA C-HR · HYBRID COUPE", "Hybrid · Automatic · Titanium Two-Tone · Antalya", "₺2,400 /day"),
+            ("model_320i.jpg", "BMW 320i · EXECUTIVE SPORT", "2.0L Turbo · Automatic · Sapphire Black · Istanbul", "₺4,600 /day"),
+            ("model_vw_golf.jpg", "VOLKSWAGEN GOLF · SPORT", "Gasoline · Automatic · Royal Red · Istanbul", "₺1,950 /day"),
+            ("model_honda_civic.jpg", "HONDA CIVIC · TOURING", "Gasoline · Automatic · Pearl White · Ankara", "₺1,850 /day"),
             ("model_vito.jpg", "MERCEDES-BENZ VITO · VIP VAN", "Diesel · Automatic · 8 Seats · Obsidian Black", "₺3,400 /day")
         };
 
@@ -142,7 +144,16 @@ namespace RentACar.UI.Controls
 
             _showroomCard = new BufferedPanel { Dock = DockStyle.Fill, Cursor = Cursors.Hand, Margin = new Padding(0, 0, 14, 0) };
             _showroomCard.Paint += PaintShowroom;
-            _showroomCard.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_showroomCard, 16);
+            _showroomCard.Resize += (_, _) =>
+            {
+                DriveNovaTheme.ApplyRoundedRegion(_showroomCard, 16);
+                int leftW = Math.Max(220, (_showroomCard.Width / 2) - 24);
+                _lblShowroomTitle.Width = leftW;
+                _lblCarName.Width = leftW;
+                _lblCarMeta.Width = leftW;
+                _lblCarPrice.Width = leftW;
+                _lblShowroomSub.Width = leftW;
+            };
             _showroomCard.Click += (_, _) => _navigate("fleet");
 
             _revenueChart = new ChartControl
@@ -175,31 +186,34 @@ namespace RentACar.UI.Controls
             bottomGrid.Controls.Add(_showroomCard, 0, 0);
             bottomGrid.Controls.Add(chartWrap, 1, 0);
 
-            _lblShowroomTitle = new LabelControl { Location = new Point(28, 22), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 540 };
+            _lblShowroomTitle = new LabelControl { Location = new Point(22, 18), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 300 };
             _lblShowroomTitle.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
             _lblShowroomTitle.Appearance.BackColor = Color.Transparent;
 
-            _lblCarName = new LabelControl { Location = new Point(28, 50), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 540 };
-            _lblCarName.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
+            _lblCarName = new LabelControl { Location = new Point(22, 44), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 300 };
+            _lblCarName.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 20f, FontStyle.Bold);
             _lblCarName.Appearance.ForeColor = Color.White;
             _lblCarName.Appearance.BackColor = Color.Transparent;
+            _lblCarName.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-            _lblCarMeta = new LabelControl { Location = new Point(30, 102), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 520 };
-            _lblCarMeta.Appearance.Font = new Font("Segoe UI", 10f);
+            _lblCarMeta = new LabelControl { Location = new Point(24, 98), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 300 };
+            _lblCarMeta.Appearance.Font = new Font("Segoe UI", 9f);
             _lblCarMeta.Appearance.ForeColor = Color.FromArgb(196, 204, 222);
             _lblCarMeta.Appearance.BackColor = Color.Transparent;
+            _lblCarMeta.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-            _lblCarPrice = new LabelControl { Location = new Point(30, 138), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 360 };
-            _lblCarPrice.Appearance.Font = new Font("Bahnschrift SemiBold", 22f, FontStyle.Bold);
+            _lblCarPrice = new LabelControl { Location = new Point(24, 146), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 280 };
+            _lblCarPrice.Appearance.Font = new Font("Bahnschrift SemiBold", 20f, FontStyle.Bold);
             _lblCarPrice.Appearance.BackColor = Color.Transparent;
 
-            _lblShowroomSub = new LabelControl { Location = new Point(30, 194), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 520 };
+            _lblShowroomSub = new LabelControl { Location = new Point(24, 194), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 300 };
             _lblShowroomSub.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Italic);
             _lblShowroomSub.Appearance.ForeColor = Color.FromArgb(152, 162, 182);
             _lblShowroomSub.Appearance.BackColor = Color.Transparent;
+            _lblShowroomSub.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
 
-            _btnPrevSlide = new DriveButton { Location = new Point(30, 234), Size = new Size(42, 34), CornerRadius = 17, ButtonStyle = DriveButtonStyle.Ghost, Text = "◀" };
-            _btnNextSlide = new DriveButton { Location = new Point(80, 234), Size = new Size(42, 34), CornerRadius = 17, ButtonStyle = DriveButtonStyle.Ghost, Text = "▶" };
+            _btnPrevSlide = new DriveButton { Location = new Point(24, 240), Size = new Size(40, 32), CornerRadius = 16, ButtonStyle = DriveButtonStyle.Ghost, Text = "◀" };
+            _btnNextSlide = new DriveButton { Location = new Point(72, 240), Size = new Size(40, 32), CornerRadius = 16, ButtonStyle = DriveButtonStyle.Ghost, Text = "▶" };
             _btnPrevSlide.Click += (_, _) => AdvanceSlide(-1);
             _btnNextSlide.Click += (_, _) => AdvanceSlide(+1);
 
@@ -324,20 +338,31 @@ namespace RentACar.UI.Controls
             var pal = DriveNovaTheme.Palette;
             DriveNovaTheme.PaintCarbonSurface(e.Graphics, rect, addCrimsonEdgeGlow: true);
 
-            int imgBoxW = Math.Min(540, rect.Width / 2);
+            int imgBoxW = Math.Max(220, rect.Width / 2 - 14);
             int imgBoxH = Math.Max(150, rect.Height - 28);
-            var imgRect = new Rectangle(rect.Width - imgBoxW - 22, (rect.Height - imgBoxH) / 2, imgBoxW, imgBoxH);
+            var imgRect = new Rectangle(rect.Width - imgBoxW - 14, (rect.Height - imgBoxH) / 2, imgBoxW, imgBoxH);
 
+            // 120Hz Slide + Crossfade transition!
             if (_fadeAlpha < 0.995f)
             {
                 var prevImg = GetScaledSlide(_slides[_prevSlideIndex].ModelFile, imgBoxW, imgBoxH);
-                if (prevImg != null) DrawAlphaImage(e.Graphics, prevImg, imgRect, 1f - _fadeAlpha);
+                if (prevImg != null)
+                {
+                    int outOffset = (int)Math.Round(-26f * _fadeAlpha);
+                    var outRect = new Rectangle(imgRect.X + outOffset, imgRect.Y, imgRect.Width, imgRect.Height);
+                    DrawAlphaImage(e.Graphics, prevImg, outRect, 1f - _fadeAlpha);
+                }
             }
             var curImg = GetScaledSlide(_slides[_slideIndex].ModelFile, imgBoxW, imgBoxH);
-            if (curImg != null) DrawAlphaImage(e.Graphics, curImg, imgRect, _fadeAlpha);
+            if (curImg != null)
+            {
+                int inOffset = (int)Math.Round(34f * (1f - _fadeAlpha));
+                var inRect = new Rectangle(imgRect.X + inOffset, imgRect.Y, imgRect.Width, imgRect.Height);
+                DrawAlphaImage(e.Graphics, curImg, inRect, _fadeAlpha);
+            }
 
-            int dotX = 138;
-            int dotY = 247;
+            int dotX = 124;
+            int dotY = 253;
             for (int i = 0; i < _slides.Length; i++)
             {
                 bool active = i == _slideIndex;

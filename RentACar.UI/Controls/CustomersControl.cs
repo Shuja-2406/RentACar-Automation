@@ -129,6 +129,7 @@ namespace RentACar.UI.Controls
             if (_btnBlacklist == null) return;
 
             _btnBlacklist.Text = lm.Get("Btn_ToggleBlacklist");
+            _btnBlacklist.FitWidth(160);
             foreach (GridColumn col in MainGridView.Columns)
                 if (col.Tag is string rk) col.Caption = lm.Get(rk);
             foreach (GridColumn col in _detailView.Columns)

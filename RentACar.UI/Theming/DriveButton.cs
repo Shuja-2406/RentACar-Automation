@@ -21,6 +21,7 @@ namespace RentACar.UI.Theming
         private SvgImage? _svgIcon;
         private float _hoverT;
         private float _pressT;
+        private float _sheenT;
         private bool _isHovered;
         private bool _isPressed;
         private bool _loopActive;
@@ -61,6 +62,14 @@ namespace RentACar.UI.Theming
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
         }
 
+        public void FitWidth(int minWidth = 96, int extraPad = 36)
+        {
+            var flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+            var sz = TextRenderer.MeasureText(Text, Font, new Size(500, Height), flags);
+            int iconW = _svgIcon != null ? 24 : 0;
+            Width = Math.Max(minWidth, sz.Width + iconW + extraPad);
+        }
+
         private void EnsureLoop()
         {
             if (_loopActive) return;
@@ -84,6 +93,16 @@ namespace RentACar.UI.Theming
                     changed = true;
                 }
                 else _pressT = targetPress;
+
+                if (_style == DriveButtonStyle.Primary && _isHovered && _sheenT < 1.35f)
+                {
+                    _sheenT += dt * 2.4f;
+                    changed = true;
+                }
+                else if (!_isHovered && _sheenT > 0f)
+                {
+                    _sheenT = 0f;
+                }
 
                 if (changed) Invalidate();
                 else _loopActive = false;
@@ -181,13 +200,25 @@ namespace RentACar.UI.Theming
             using (var fill = new SolidBrush(bg))
                 g.FillPath(fill, path);
 
-            // Subtle top specular highlight on Primary
+            // Subtle top specular highlight + animated hover sheen sweep on Primary
             if (_style == DriveButtonStyle.Primary)
             {
                 var topRect = new Rectangle(rect.X, rect.Y, rect.Width, rect.Height / 2);
                 using var shine = new LinearGradientBrush(topRect, Color.FromArgb(40, 255, 255, 255), Color.Transparent, 90f);
                 g.SetClip(path);
                 g.FillRectangle(shine, topRect);
+
+                if (_sheenT > 0.01f && _sheenT < 1.30f)
+                {
+                    float sx = rect.X - 60f + (rect.Width + 120f) * _sheenT;
+                    using var sheen = new LinearGradientBrush(
+                        new RectangleF(sx, rect.Y, 64f, rect.Height),
+                        Color.Transparent,
+                        Color.FromArgb(75, 255, 255, 255),
+                        20f);
+                    sheen.SetBlendTriangularShape(0.5f);
+                    g.FillRectangle(sheen, sx, rect.Y, 64f, rect.Height);
+                }
                 g.ResetClip();
             }
 

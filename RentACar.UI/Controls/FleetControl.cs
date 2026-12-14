@@ -73,16 +73,16 @@ namespace RentACar.UI.Controls
             RightActionsPanel.Controls.Add(_btnViewCards);
             RightActionsPanel.Controls.Add(_lblCount);
 
-            // Animated Filter Bar (category pills + brand pills + quick toggles + search)
-            _filterBar = new Panel { Dock = DockStyle.Top, Height = 96, Padding = new Padding(0, 4, 0, 6) };
+            // Clean 3-row Filter Bar (zero overlap at any DPI, supports all 9 brands cleanly)
+            _filterBar = new Panel { Dock = DockStyle.Top, Height = 132, Padding = new Padding(0, 4, 0, 6) };
 
-            var topFilterRow = new Panel { Dock = DockStyle.Top, Height = 42 };
+            var row1 = new Panel { Dock = DockStyle.Top, Height = 40 };
             _categoryChips = new FlowLayoutPanel
             {
                 Dock = DockStyle.Left,
                 AutoSize = true,
                 WrapContents = false,
-                Padding = new Padding(0, 4, 0, 0)
+                Padding = new Padding(0, 3, 0, 0)
             };
 
             _rightFilters = new FlowLayoutPanel
@@ -91,39 +91,43 @@ namespace RentACar.UI.Controls
                 AutoSize = true,
                 WrapContents = false,
                 FlowDirection = FlowDirection.RightToLeft,
-                Padding = new Padding(0, 4, 0, 0)
+                Padding = new Padding(0, 3, 0, 0)
             };
-
-            _txtSearch = new TextEdit { Width = 220, Height = 32, Margin = new Padding(8, 1, 0, 0) };
-            _txtSearch.Properties.Appearance.Font = new Font("Segoe UI", 9.5f);
-            _txtSearch.EditValueChanged += (_, _) => { _aiMaxPrice = null; _aiCity = null; ApplyFilter(); };
-
-            _btnAiSearch = new DriveButton { Size = new Size(106, 32), CornerRadius = 16, ButtonStyle = DriveButtonStyle.Primary, Text = "✨ AI", Margin = new Padding(8, 0, 0, 0) };
-            _btnAiSearch.Click += async (_, _) => await RunAiSearchAsync();
 
             _chkAvailOnly = new DriveChip { Height = 32, Margin = new Padding(8, 0, 0, 0) };
             _chkAutoOnly = new DriveChip { Height = 32, Margin = new Padding(8, 0, 0, 0) };
             _chkAvailOnly.CheckedChanged += (_, _) => ApplyFilter();
             _chkAutoOnly.CheckedChanged += (_, _) => ApplyFilter();
 
-            _rightFilters.Controls.Add(_btnAiSearch);
-            _rightFilters.Controls.Add(_txtSearch);
             _rightFilters.Controls.Add(_chkAvailOnly);
             _rightFilters.Controls.Add(_chkAutoOnly);
-
-            topFilterRow.Controls.Add(_categoryChips);
-            topFilterRow.Controls.Add(_rightFilters);
+            row1.Controls.Add(_categoryChips);
+            row1.Controls.Add(_rightFilters);
 
             _brandChips = new FlowLayoutPanel
             {
-                Dock = DockStyle.Bottom,
-                Height = 40,
+                Dock = DockStyle.Top,
+                Height = 38,
                 WrapContents = false,
-                Padding = new Padding(0, 4, 0, 0)
+                AutoScroll = true,
+                Padding = new Padding(0, 3, 0, 0)
             };
 
-            _filterBar.Controls.Add(topFilterRow);
+            var row3 = new Panel { Dock = DockStyle.Top, Height = 42, Padding = new Padding(0, 4, 0, 2) };
+            _btnAiSearch = new DriveButton { Dock = DockStyle.Right, Size = new Size(124, 34), CornerRadius = 17, ButtonStyle = DriveButtonStyle.Primary, Text = "✨ AI Search" };
+            _btnAiSearch.Click += async (_, _) => await RunAiSearchAsync();
+
+            var searchPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 1, 10, 0) };
+            _txtSearch = new TextEdit { Dock = DockStyle.Fill };
+            _txtSearch.Properties.Appearance.Font = new Font("Segoe UI", 9.5f);
+            _txtSearch.EditValueChanged += (_, _) => { _aiMaxPrice = null; _aiCity = null; ApplyFilter(); };
+            searchPad.Controls.Add(_txtSearch);
+            row3.Controls.Add(searchPad);
+            row3.Controls.Add(_btnAiSearch);
+
+            _filterBar.Controls.Add(row3);
             _filterBar.Controls.Add(_brandChips);
+            _filterBar.Controls.Add(row1);
 
             Controls.Add(_filterBar);
             Controls.SetChildIndex(Grid, 0);

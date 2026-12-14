@@ -34,21 +34,21 @@ namespace RentACar.UI.Controls
             Padding = new Padding(24, 18, 24, 18);
             DoubleBuffered = true;
 
-            HeaderPanel = new Panel { Dock = DockStyle.Top, Height = 82 };
+            HeaderPanel = new Panel { Dock = DockStyle.Top, Height = 86 };
             TitleLabel = new LabelControl
             {
                 Location = new Point(0, 0),
                 AutoSizeMode = LabelAutoSizeMode.Vertical,
-                Width = 760
+                Width = 820
             };
             TitleLabel.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 22f, FontStyle.Bold);
             TitleLabel.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
 
             SubtitleLabel = new LabelControl
             {
-                Location = new Point(2, 48),
+                Location = new Point(2, 50),
                 AutoSizeMode = LabelAutoSizeMode.Vertical,
-                Width = 820
+                Width = 860
             };
             SubtitleLabel.Appearance.Font = new Font("Segoe UI", 9.5f);
             SubtitleLabel.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
@@ -143,11 +143,15 @@ namespace RentACar.UI.Controls
             TitleLabel.Text = lm.Get(TitleKey);
             SubtitleLabel.Text = lm.Get(SubtitleKey);
             BtnAdd.Text = lm.Get("Btn_Add");
+            BtnAdd.FitWidth(94);
             BtnEdit.Text = lm.Get("Btn_Edit");
+            BtnEdit.FitWidth(94);
             BtnDelete.Text = lm.Get("Btn_Delete");
+            BtnDelete.FitWidth(96);
             BtnRefresh.Text = lm.Get("Btn_Refresh");
+            BtnRefresh.FitWidth(104);
             BtnExport.Text = lm.Get("Btn_Export");
-            BtnExport.Width = 172;
+            BtnExport.FitWidth(148);
         }
 
         public async Task LoadDataAsync()
