@@ -12,6 +12,21 @@ namespace RentACar.UI
         [STAThread]
         static void Main(string[] args)
         {
+            var config = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.example.json", optional: true)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+                .Build();
+
+            var connStr = config.GetConnectionString("DefaultConnection")
+                ?? "Server=(localdb)\\MSSQLLocalDB;Database=RentACarDb;Trusted_Connection=True;TrustServerCertificate=True;";
+
+            if (args.Contains("--seed-only"))
+            {
+                DatabaseBootstrapper.InitializeAsync(connStr).GetAwaiter().GetResult();
+                return;
+            }
+
             ApplicationConfiguration.Initialize();
             DriveNovaTheme.Initialize();
 
@@ -23,21 +38,6 @@ namespace RentACar.UI
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             };
-
-            var config = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-                .AddJsonFile("appsettings.example.json", optional: true)
-                .Build();
-
-            var connStr = config.GetConnectionString("DefaultConnection")
-                ?? "Server=(localdb)\\MSSQLLocalDB;Database=RentACarDb;Trusted_Connection=True;TrustServerCertificate=True;";
-
-            if (args.Contains("--seed-only"))
-            {
-                DatabaseBootstrapper.InitializeAsync(connStr).GetAwaiter().GetResult();
-                return;
-            }
 
             using (var splash = new SplashForm())
             {

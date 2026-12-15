@@ -14,9 +14,29 @@ namespace RentACar.Business.Services
 
         public AppServices(string connectionString)
         {
-            _dbOptions = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlServer(connectionString)
-                .Options;
+            var builder = new DbContextOptionsBuilder<AppDbContext>();
+            if (IsSqlite(connectionString))
+                builder.UseSqlite(ResolveSqlitePath(connectionString));
+            else
+                builder.UseSqlServer(connectionString);
+            _dbOptions = builder.Options;
+        }
+
+        internal static bool IsSqlite(string connStr)
+            => connStr.Contains(".db", StringComparison.OrdinalIgnoreCase)
+               || (connStr.Contains("Data Source=", StringComparison.OrdinalIgnoreCase)
+                   && !connStr.Contains("Server=", StringComparison.OrdinalIgnoreCase));
+
+        internal static string ResolveSqlitePath(string connStr)
+        {
+            const string prefix = "Data Source=";
+            if (connStr.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                string path = connStr[prefix.Length..].Trim().TrimEnd(';');
+                if (!Path.IsPathRooted(path))
+                    return $"Data Source={Path.Combine(AppContext.BaseDirectory, path)}";
+            }
+            return connStr;
         }
 
         private AppDbContext CreateDb() => new(_dbOptions);

@@ -8,12 +8,19 @@ namespace RentACar.Business.Services
     {
         public static async Task InitializeAsync(string connectionString)
         {
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseSqlServer(connectionString)
-                .Options;
+            bool isSqlite = AppServices.IsSqlite(connectionString);
+            var builder = new DbContextOptionsBuilder<AppDbContext>();
+            if (isSqlite)
+                builder.UseSqlite(AppServices.ResolveSqlitePath(connectionString));
+            else
+                builder.UseSqlServer(connectionString);
 
-            await using var db = new AppDbContext(options);
-            await db.Database.MigrateAsync();
+            await using var db = new AppDbContext(builder.Options);
+            if (isSqlite)
+                await db.Database.EnsureCreatedAsync();
+            else
+                await db.Database.MigrateAsync();
+
             await DbSeeder.SeedAsync(db);
         }
     }
