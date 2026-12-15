@@ -259,13 +259,26 @@ namespace RentACar.UI.Forms
             _lblHeadline.Text = lm.Get("Login_Headline");
             _lblSubtitle.Text = lm.Get("Login_Subtitle");
             _lblSubtitle.Top = _lblHeadline.Bottom + 10;
+
             _lblWelcome.Text = lm.Get("Login_Welcome");
             _lblWelcomeSub.Text = lm.Get("Login_WelcomeSub");
             _lblWelcomeSub.Top = _lblWelcome.Bottom + 6;
+
             _lblUser.Text = lm.Get("Login_Username");
+            _lblUser.Top = _lblWelcomeSub.Bottom + 22;
+            _txtUsername.Top = _lblUser.Bottom + 6;
+
             _lblPass.Text = lm.Get("Login_Password");
+            _lblPass.Top = _txtUsername.Bottom + 16;
+            _txtPassword.Top = _lblPass.Bottom + 6;
+
+            _lblError.Top = _txtPassword.Bottom + 10;
             _btnSignIn.Text = lm.Get("Login_SignIn");
+            _btnSignIn.Top = Math.Max(398, _txtPassword.Bottom + 48);
+
             _btnLang.Text = lm.IsTurkish ? "English" : "Türkçe";
+            _btnLang.FitWidth(94, 30);
+            _btnLang.Left = _btnClose.Left - _btnLang.Width - 10;
         }
 
         private async Task AttemptLoginAsync()

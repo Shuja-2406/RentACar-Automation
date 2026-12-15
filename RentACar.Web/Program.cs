@@ -16,8 +16,13 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 string connStr = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Server=(localdb)\\MSSQLLocalDB;Database=RentACarDb;Trusted_Connection=True;TrustServerCertificate=True;";
 
-string geminiKey = builder.Configuration["Ai:GeminiApiKey"] ?? string.Empty;
-string geminiModel = builder.Configuration["Ai:GeminiModel"] ?? "gemini-2.0-flash";
+string geminiKey = builder.Configuration["AI:GeminiApiKey"]
+    ?? builder.Configuration["Ai:GeminiApiKey"]
+    ?? Environment.GetEnvironmentVariable("GEMINI_API_KEY")
+    ?? string.Empty;
+string geminiModel = builder.Configuration["AI:GeminiModel"]
+    ?? builder.Configuration["Ai:GeminiModel"]
+    ?? "gemini-2.5-flash";
 string ollamaUrl = builder.Configuration["Ai:OllamaUrl"] ?? "http://localhost:11434";
 string ollamaModel = builder.Configuration["Ai:OllamaModel"] ?? "llama3.2";
 
@@ -470,6 +475,13 @@ app.MapPost("/api/ai/damage", (AiDamageDto dto, IAiService ai) => Handle(async (
     return Results.Ok(res);
 }));
 
+app.MapPost("/api/ai/apikey", (AiKeyDto dto, IAiService ai) => Handle(() =>
+{
+    if (ai is CompositeAiService comp)
+        comp.UpdateGeminiApiKey(dto.ApiKey);
+    return Task.FromResult(Results.Ok(new { provider = ai.ProviderName }));
+}));
+
 app.Run();
 
 // Request DTOs
@@ -486,3 +498,4 @@ record CreateUserDto(string Username, string Password, string FullName, string R
 record AiChatDto(string Message, bool IsTurkish);
 record AiSearchDto(string Query);
 record AiDamageDto(string Notes, bool IsTurkish);
+record AiKeyDto(string ApiKey);

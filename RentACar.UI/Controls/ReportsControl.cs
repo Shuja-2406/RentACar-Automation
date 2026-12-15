@@ -234,6 +234,8 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             _lblTitle.Text = lm.Get("Menu_Reports");
             _lblSub.Text = lm.Get("Page_Reports_Sub");
+            _lblSub.Top = _lblTitle.Bottom + 4;
+            if (_lblSub.Parent != null) _lblSub.Parent.Height = Math.Max(84, _lblSub.Bottom + 10);
             _chipContract.Text = lm.Get("Rep_Contract");
             _chipMonthly.Text = lm.Get("Rep_Monthly");
             _btnPreview.Text = lm.Get("Rep_Refresh");

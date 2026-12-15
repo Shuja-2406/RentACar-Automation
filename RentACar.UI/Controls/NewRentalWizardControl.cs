@@ -520,8 +520,12 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             _lblTitle.Text = lm.Get("Menu_NewRental");
             _lblSub.Text = lm.Get("Page_NewRental_Sub");
+            _lblSub.Top = _lblTitle.Bottom + 4;
+            if (_lblSub.Parent != null) _lblSub.Parent.Height = Math.Max(84, _lblSub.Bottom + 10);
             _btnBack.Text = lm.Get("Wiz_Back");
+            _btnBack.FitWidth(120);
             _btnNext.Text = _stepIndex == 4 ? lm.Get("Wiz_Confirm") : lm.Get("Wiz_Next");
+            _btnNext.FitWidth(160);
 
             string[] stepKeys = { "Wiz_Step1", "Wiz_Step2", "Wiz_Step3", "Wiz_Step4", "Wiz_Step5" };
             for (int i = 0; i < 5; i++)

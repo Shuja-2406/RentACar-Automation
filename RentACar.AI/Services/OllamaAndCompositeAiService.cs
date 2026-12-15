@@ -178,15 +178,31 @@ namespace RentACar.AI.Services
     /// </summary>
     public sealed class CompositeAiService : IAiService
     {
-        private readonly IReadOnlyList<IAiService> _chain;
-        public string ProviderName => "Gemini → Ollama → Offline";
+        private List<IAiService> _chain = new();
+        private readonly string _ollamaUrl;
+        private readonly string _ollamaModel;
+        private string _geminiModel;
+        private bool _geminiActive;
+
+        public string ProviderName => _geminiActive ? $"Google Gemini ({_geminiModel})" : "DriveNova Smart Engine (Offline)";
+        public bool IsGeminiConfigured => _geminiActive;
 
         public CompositeAiService(string geminiApiKey, string geminiModel, string ollamaUrl, string ollamaModel)
         {
+            _geminiModel = string.IsNullOrWhiteSpace(geminiModel) ? "gemini-2.5-flash" : geminiModel;
+            _ollamaUrl = ollamaUrl;
+            _ollamaModel = ollamaModel;
+            UpdateGeminiApiKey(geminiApiKey, _geminiModel);
+        }
+
+        public void UpdateGeminiApiKey(string apiKey, string? model = null)
+        {
+            if (!string.IsNullOrWhiteSpace(model)) _geminiModel = model.Trim();
             var list = new List<IAiService>();
-            var gemini = new GeminiAiService(geminiApiKey, geminiModel);
-            if (gemini.IsConfigured) list.Add(gemini);
-            list.Add(new OllamaAiService(ollamaUrl, ollamaModel));
+            var gemini = new GeminiAiService(apiKey?.Trim() ?? string.Empty, _geminiModel);
+            _geminiActive = gemini.IsConfigured;
+            if (_geminiActive) list.Add(gemini);
+            list.Add(new OllamaAiService(_ollamaUrl, _ollamaModel));
             list.Add(new OfflineSmartAiService());
             _chain = list;
         }

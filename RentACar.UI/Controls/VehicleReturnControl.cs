@@ -327,6 +327,8 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             _lblTitle.Text = lm.Get("Menu_Returns");
             _lblSub.Text = lm.Get("Page_Returns_Sub");
+            _lblSub.Top = _lblTitle.Bottom + 4;
+            if (_lblSub.Parent != null) _lblSub.Parent.Height = Math.Max(84, _lblSub.Bottom + 10);
             _btnRefresh.Text = lm.Get("Btn_Refresh");
             _btnRefresh.FitWidth(112);
             if (_btnRefresh.Parent != null)

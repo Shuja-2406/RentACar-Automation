@@ -17,6 +17,7 @@ namespace RentACar.UI.Controls
     public class LookupsControl : XtraUserControl, ILocalizable
     {
         private readonly AppServices _services;
+        private readonly Panel _header;
         private readonly LabelControl _lblTitle;
         private readonly LabelControl _lblSub;
         private readonly LabelControl _lblHint;
@@ -30,16 +31,17 @@ namespace RentACar.UI.Controls
             Dock = DockStyle.Fill;
             Padding = new Padding(24, 18, 24, 18);
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 92 };
-            _lblTitle = new LabelControl { Location = new Point(0, 2), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(700, 38) };
-            _lblTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 24f, FontStyle.Bold);
+            _header = new Panel { Dock = DockStyle.Top, Height = 104 };
+            _lblTitle = new LabelControl { Location = new Point(0, 0), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 800 };
+            _lblTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 22f, FontStyle.Bold);
+            _lblTitle.Appearance.TextOptions.HotkeyPrefix = DevExpress.Utils.HKeyPrefix.None;
 
-            _lblSub = new LabelControl { Location = new Point(2, 42), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(800, 22) };
+            _lblSub = new LabelControl { Location = new Point(2, 46), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 860 };
             _lblSub.Appearance.Font = new Font("Segoe UI", 9.5f);
 
-            _lblHint = new LabelControl { Location = new Point(2, 66), AutoSizeMode = LabelAutoSizeMode.None, Size = new Size(900, 20) };
+            _lblHint = new LabelControl { Location = new Point(2, 72), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 920 };
             _lblHint.Appearance.Font = new Font("Segoe UI", 8.5f, FontStyle.Italic);
-            header.Controls.AddRange(new Control[] { _lblTitle, _lblSub, _lblHint });
+            _header.Controls.AddRange(new Control[] { _lblTitle, _lblSub, _lblHint });
 
             _tabs = new XtraTabControl { Dock = DockStyle.Fill };
 
@@ -72,7 +74,7 @@ namespace RentACar.UI.Controls
             });
 
             Controls.Add(_tabs);
-            Controls.Add(header);
+            Controls.Add(_header);
 
             LanguageManager.Instance.LanguageChanged += OnLangChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
@@ -260,7 +262,10 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             _lblTitle.Text = lm.Get("Menu_Lookups");
             _lblSub.Text = lm.Get("Page_Lookups_Sub");
+            _lblSub.Top = _lblTitle.Bottom + 4;
             _lblHint.Text = lm.Get("Lookup_Hint");
+            _lblHint.Top = _lblSub.Bottom + 4;
+            _header.Height = Math.Max(104, _lblHint.Bottom + 10);
             foreach (var b in _tabBindings)
             {
                 b.Page.Text = lm.Get(b.Key);

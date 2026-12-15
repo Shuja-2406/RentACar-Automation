@@ -242,6 +242,8 @@ namespace RentACar.UI.Controls
             var lm = LanguageManager.Instance;
             _lblTitle.Text = lm.Get("Menu_Reservations");
             _lblSub.Text = lm.Get("Page_Reservations_Sub");
+            _lblSub.Top = _lblTitle.Bottom + 4;
+            if (_lblSub.Parent != null) _lblSub.Parent.Height = Math.Max(84, _lblSub.Bottom + 10);
             _btnNew.Text = lm.Get("Res_New");
             _btnNew.FitWidth(156);
             _btnCancelRes.Text = lm.Get("Res_Cancel");

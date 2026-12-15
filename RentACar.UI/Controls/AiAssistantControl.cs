@@ -1,3 +1,4 @@
+using System.IO;
 using DevExpress.Utils;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
@@ -15,8 +16,10 @@ namespace RentACar.UI.Controls
         private readonly AppServices _services;
         private readonly IAiService _ai;
 
+        private readonly Panel _header;
         private readonly LabelControl _lblTitle;
         private readonly LabelControl _lblSub;
+        private readonly DriveButton _btnApiKey;
         private readonly FlowLayoutPanel _quickPrompts;
         private readonly FlowLayoutPanel _chatFeed;
         private readonly TextEdit _txtPrompt;
@@ -32,12 +35,23 @@ namespace RentACar.UI.Controls
             Dock = DockStyle.Fill;
             Padding = new Padding(24, 16, 24, 18);
 
-            var header = new Panel { Dock = DockStyle.Top, Height = 74 };
-            _lblTitle = new LabelControl { Location = new Point(0, 0), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 700 };
+            _header = new Panel { Dock = DockStyle.Top, Height = 86 };
+            _lblTitle = new LabelControl { Location = new Point(0, 0), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 680 };
             _lblTitle.Appearance.Font = new Font("Bahnschrift SemiBold Condensed", 22f, FontStyle.Bold);
-            _lblSub = new LabelControl { Location = new Point(2, 44), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 800 };
+            _lblTitle.Appearance.TextOptions.HotkeyPrefix = HKeyPrefix.None;
+            _lblSub = new LabelControl { Location = new Point(2, 46), AutoSizeMode = LabelAutoSizeMode.Vertical, Width = 760 };
             _lblSub.Appearance.Font = new Font("Segoe UI", 9.5f);
-            header.Controls.AddRange(new Control[] { _lblTitle, _lblSub });
+            _btnApiKey = new DriveButton
+            {
+                Size = new Size(164, 36),
+                Location = new Point(_header.Width - 164, 16),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                CornerRadius = 10,
+                ButtonStyle = DriveButtonStyle.Secondary,
+                Text = "🔑 Gemini API Key"
+            };
+            _btnApiKey.Click += (_, _) => OpenApiKeyDialog();
+            _header.Controls.AddRange(new Control[] { _lblTitle, _lblSub, _btnApiKey });
 
             _quickPrompts = new FlowLayoutPanel
             {
@@ -78,7 +92,7 @@ namespace RentACar.UI.Controls
             Controls.Add(_chatFeed);
             Controls.Add(_quickPrompts);
             Controls.Add(inputBar);
-            Controls.Add(header);
+            Controls.Add(_header);
 
             LanguageManager.Instance.LanguageChanged += OnLangChanged;
             DriveNovaTheme.ThemeChanged += OnThemeChanged;
@@ -291,12 +305,103 @@ namespace RentACar.UI.Controls
 
         private void OnLangChanged(object? sender, EventArgs e) => ApplyLanguage();
 
+        private void OpenApiKeyDialog()
+        {
+            bool tr = LanguageManager.Instance.IsTurkish;
+            using var dlg = new XtraForm
+            {
+                Text = tr ? "Google Gemini API Anahtarı" : "Google Gemini API Key",
+                Size = new Size(520, 260),
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                BackColor = DriveNovaTheme.SurfaceColor
+            };
+
+            var lblInfo = new LabelControl
+            {
+                Location = new Point(24, 18),
+                AutoSizeMode = LabelAutoSizeMode.Vertical,
+                Width = 456,
+                Text = tr
+                    ? "Ücretsiz Gemini API anahtarınızı https://aistudio.google.com/apikey adresinden alıp aşağıya yapıştırın. Anahtar yalnızca bu bilgisayarda appsettings.json içine kaydedilir."
+                    : "Get your free Gemini API key at https://aistudio.google.com/apikey and paste it below. The key is saved locally in appsettings.json (git-ignored)."
+            };
+            lblInfo.Appearance.Font = new Font("Segoe UI", 9f);
+            lblInfo.Appearance.ForeColor = DriveNovaTheme.MutedTextColor;
+            lblInfo.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
+
+            var txtKey = new TextEdit { Location = new Point(24, 92), Size = new Size(456, 36) };
+            txtKey.Properties.NullValuePrompt = "AIzaSy...";
+            txtKey.Properties.NullValuePromptShowForEmptyValue = true;
+            txtKey.Properties.Appearance.Font = new Font("Segoe UI", 10f);
+
+            var btnSave = new DriveButton
+            {
+                Location = new Point(304, 152),
+                Size = new Size(176, 40),
+                CornerRadius = 20,
+                ButtonStyle = DriveButtonStyle.Primary,
+                Text = tr ? "Kaydet ve Etkinleştir" : "Save & Activate"
+            };
+            btnSave.Click += (_, _) =>
+            {
+                string key = txtKey.Text.Trim();
+                if (string.IsNullOrEmpty(key)) return;
+                try
+                {
+                    SaveKeyToAppSettings(key);
+                    if (_ai is CompositeAiService comp)
+                        comp.UpdateGeminiApiKey(key);
+                    AddBubble(false,
+                        tr ? "Google Gemini API anahtarı etkinleştirildi! Artık tüm yapay zeka yanıtları Google Gemini üzerinden çalışacak."
+                           : "Google Gemini API key activated! All AI responses will now use Google Gemini.",
+                        _ai.ProviderName, Array.Empty<Vehicle>());
+                    dlg.DialogResult = DialogResult.OK;
+                    dlg.Close();
+                }
+                catch (Exception ex) { UiMessages.ShowError(ex); }
+            };
+
+            dlg.Controls.AddRange(new Control[] { lblInfo, txtKey, btnSave });
+            dlg.ShowDialog(this);
+        }
+
+        private static void SaveKeyToAppSettings(string apiKey)
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            System.Text.Json.Nodes.JsonObject root;
+            if (File.Exists(path))
+            {
+                root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))?.AsObject()
+                       ?? new System.Text.Json.Nodes.JsonObject();
+            }
+            else
+            {
+                root = new System.Text.Json.Nodes.JsonObject();
+            }
+
+            var aiNode = root["AI"]?.AsObject() ?? new System.Text.Json.Nodes.JsonObject();
+            aiNode["GeminiApiKey"] = apiKey;
+            if (aiNode["GeminiModel"] == null) aiNode["GeminiModel"] = "gemini-2.5-flash";
+            root["AI"] = aiNode;
+
+            File.WriteAllText(path, root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        }
+
         public void ApplyLanguage()
         {
             var lm = LanguageManager.Instance;
             _lblTitle.Text = lm.Get("Menu_AiAssistant");
             _lblSub.Text = lm.Get("Page_Ai_Sub");
+            _lblSub.Top = _lblTitle.Bottom + 4;
+            _header.Height = Math.Max(86, _lblSub.Bottom + 10);
+            _btnApiKey.Text = lm.IsTurkish ? "🔑 Gemini API Anahtarı" : "🔑 Gemini API Key";
+            _btnApiKey.FitWidth(156);
+            _btnApiKey.Left = _header.ClientSize.Width - _btnApiKey.Width;
             _btnSend.Text = lm.Get("Ai_Send");
+            _btnSend.FitWidth(124);
             _txtPrompt.Properties.NullValuePrompt = lm.Get("Ai_Placeholder");
             _txtPrompt.Properties.NullValuePromptShowForEmptyValue = true;
             BuildQuickPrompts();

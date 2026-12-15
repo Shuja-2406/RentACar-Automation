@@ -71,7 +71,7 @@ namespace RentACar.UI.Controls
             _heroPanel = new BufferedPanel
             {
                 Dock = DockStyle.Top,
-                Height = 204
+                Height = 216
             };
             _heroPanel.Paint += PaintHero;
             _heroPanel.Resize += (_, _) => DriveNovaTheme.ApplyRoundedRegion(_heroPanel, 16);
@@ -584,6 +584,11 @@ namespace RentACar.UI.Controls
 
             public void AnimateCurrency(decimal target, float ratio)
             {
+                string finalTxt = AppCurrency.Instance.Format(target);
+                float fontSize = finalTxt.Length >= 9 ? 16.5f : 19.5f;
+                if (Math.Abs(_lblValue.Appearance.Font.Size - fontSize) > 0.2f)
+                    _lblValue.Appearance.Font = new Font("Bahnschrift SemiBold", fontSize, FontStyle.Bold);
+
                 MotionHelper.Animate(this, 600, p =>
                 {
                     decimal val = target * (decimal)p;
