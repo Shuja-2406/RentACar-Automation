@@ -70,13 +70,16 @@ namespace RentACar.UI.Controls
                 Padding = new Padding(4, 8, 12, 8)
             };
 
-            var inputBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(0, 8, 0, 8) };
-            _btnSend = new DriveButton { Dock = DockStyle.Right, Width = 140, CornerRadius = 19, ButtonStyle = DriveButtonStyle.Primary };
+            var inputBar = new Panel { Dock = DockStyle.Bottom, Height = 68, Padding = new Padding(0, 10, 0, 10) };
+            _btnSend = new DriveButton { Dock = DockStyle.Right, Width = 144, Height = 46, CornerRadius = 23, ButtonStyle = DriveButtonStyle.Primary };
             _btnSend.Click += async (_, _) => await SendAsync();
 
-            var inputPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 12, 0) };
-            _txtPrompt = new TextEdit { Dock = DockStyle.Fill };
-            _txtPrompt.Properties.Appearance.Font = new Font("Segoe UI", 10.5f);
+            var inputPad = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 1, 12, 1) };
+            _txtPrompt = new TextEdit { Dock = DockStyle.Fill, Height = 46 };
+            _txtPrompt.Properties.AutoHeight = false;
+            _txtPrompt.Properties.Appearance.Font = new Font("Segoe UI", 11.5f);
+            _txtPrompt.Properties.Appearance.TextOptions.VAlignment = VertAlignment.Center;
+            _txtPrompt.Properties.Padding = new Padding(8, 4, 8, 4);
             _txtPrompt.KeyDown += async (_, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
@@ -168,13 +171,13 @@ namespace RentACar.UI.Controls
 
         private void AddBubble(bool isUser, string text, string? provider, IReadOnlyList<Vehicle> cars)
         {
-            int bubbleW = Math.Max(480, _chatFeed.ClientSize.Width - 60);
+            int bubbleW = Math.Max(420, _chatFeed.ClientSize.Width - 116);
             var panel = new BufferedPanel
             {
                 Width = bubbleW,
                 AutoSize = true,
                 Padding = new Padding(16, 12, 16, 12),
-                Margin = new Padding(isUser ? 80 : 0, 6, isUser ? 0 : 80, 6)
+                Margin = new Padding(isUser ? 72 : 0, 6, isUser ? 0 : 72, 6)
             };
             panel.Paint += (_, e) =>
             {

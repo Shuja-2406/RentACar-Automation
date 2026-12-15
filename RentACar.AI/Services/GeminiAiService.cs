@@ -10,7 +10,7 @@ namespace RentACar.AI.Services
     {
         private readonly HttpClient _http;
         private readonly string _apiKey;
-        private readonly string _model;
+        private string _model;
 
         public string ProviderName => $"Google Gemini ({_model})";
         public bool IsConfigured => !string.IsNullOrWhiteSpace(_apiKey) && !_apiKey.Contains("YOUR_GEMINI");
@@ -92,25 +92,59 @@ namespace RentACar.AI.Services
 
         private async Task<string> CallGeminiAsync(string prompt, CancellationToken ct)
         {
-            string url = $"https://generativelanguage.googleapis.com/v1beta/models/{_model}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
-            var payload = new
+            var modelsToTry = new[] { _model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash" }
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            Exception? lastEx = null;
+            foreach (var candidateModel in modelsToTry)
             {
-                contents = new[] { new { parts = new[] { new { text = prompt } } } },
-                generationConfig = new { temperature = 0.2 }
-            };
+                string url = $"https://generativelanguage.googleapis.com/v1beta/models/{candidateModel}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
+                var payload = new
+                {
+                    contents = new[] { new { parts = new[] { new { text = prompt } } } },
+                    generationConfig = new { temperature = 0.2, responseMimeType = "application/json" }
+                };
 
-            using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-            using var resp = await _http.PostAsync(url, content, ct);
-            resp.EnsureSuccessStatusCode();
+                using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                using var resp = await _http.PostAsync(url, content, ct);
+                string body = await resp.Content.ReadAsStringAsync(ct);
 
-            string body = await resp.Content.ReadAsStringAsync(ct);
-            using var doc = JsonDocument.Parse(body);
-            return doc.RootElement
-                .GetProperty("candidates")[0]
-                .GetProperty("content")
-                .GetProperty("parts")[0]
-                .GetProperty("text")
-                .GetString() ?? string.Empty;
+                if (!resp.IsSuccessStatusCode)
+                {
+                    string reason = ExtractApiError(body, (int)resp.StatusCode);
+                    lastEx = new HttpRequestException($"Gemini ({candidateModel}): {reason}");
+                    // If 404 (model not found) or 429 (quota on this model), try next Gemini model
+                    if ((int)resp.StatusCode == 404 || (int)resp.StatusCode == 429)
+                        continue;
+                    throw lastEx;
+                }
+
+                _model = candidateModel;
+                using var doc = JsonDocument.Parse(body);
+                return doc.RootElement
+                    .GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text")
+                    .GetString() ?? string.Empty;
+            }
+
+            throw lastEx ?? new InvalidOperationException("Gemini request failed.");
+        }
+
+        private static string ExtractApiError(string body, int statusCode)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(body);
+                if (doc.RootElement.TryGetProperty("error", out var err) &&
+                    err.TryGetProperty("message", out var msg))
+                    return $"HTTP {statusCode} — {msg.GetString()}";
+            }
+            catch { }
+            return $"HTTP {statusCode}";
         }
 
         internal static string CleanJson(string raw)

@@ -207,15 +207,30 @@ namespace RentACar.AI.Services
             _chain = list;
         }
 
+        public string? LastGeminiError { get; private set; }
+
         public async Task<AiAssistantResponse> AskAssistantAsync(
             string userMessage, IReadOnlyList<Vehicle> availableFleet, bool isTurkish, CancellationToken ct = default)
         {
+            LastGeminiError = null;
             foreach (var svc in _chain)
             {
-                try { return await svc.AskAssistantAsync(userMessage, availableFleet, isTurkish, ct); }
-                catch { /* try next provider in chain */ }
+                try
+                {
+                    var res = await svc.AskAssistantAsync(userMessage, availableFleet, isTurkish, ct);
+                    if (svc is OfflineSmartAiService && LastGeminiError != null)
+                        return res with { ProviderUsed = $"{res.ProviderUsed}  [{LastGeminiError}]" };
+                    return res;
+                }
+                catch (Exception ex)
+                {
+                    if (svc is GeminiAiService) LastGeminiError = ex.Message;
+                }
             }
-            return await new OfflineSmartAiService().AskAssistantAsync(userMessage, availableFleet, isTurkish, ct);
+            var fallback = await new OfflineSmartAiService().AskAssistantAsync(userMessage, availableFleet, isTurkish, ct);
+            return LastGeminiError != null
+                ? fallback with { ProviderUsed = $"{fallback.ProviderUsed}  [{LastGeminiError}]" }
+                : fallback;
         }
 
         public async Task<FleetSearchFilter> ParseFleetSearchAsync(string naturalQuery, CancellationToken ct = default)
