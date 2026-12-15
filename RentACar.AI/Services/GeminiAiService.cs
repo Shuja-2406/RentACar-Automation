@@ -90,11 +90,76 @@ namespace RentACar.AI.Services
             return ParseDamageJson(raw, ProviderName);
         }
 
+        private List<string>? _discoveredModels;
+
+        private async Task<List<string>> DiscoverGenerateContentModelsAsync(CancellationToken ct)
+        {
+            if (_discoveredModels != null && _discoveredModels.Count > 0)
+                return _discoveredModels;
+
+            var found = new List<string>();
+            try
+            {
+                string listUrl = $"https://generativelanguage.googleapis.com/v1beta/models?key={Uri.EscapeDataString(_apiKey)}";
+                using var resp = await _http.GetAsync(listUrl, ct);
+                if (resp.IsSuccessStatusCode)
+                {
+                    string body = await resp.Content.ReadAsStringAsync(ct);
+                    using var doc = JsonDocument.Parse(body);
+                    if (doc.RootElement.TryGetProperty("models", out var arr) && arr.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var m in arr.EnumerateArray())
+                        {
+                            string name = m.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                            if (name.StartsWith("models/", StringComparison.OrdinalIgnoreCase))
+                                name = name["models/".Length..];
+
+                            if (!name.Contains("gemini", StringComparison.OrdinalIgnoreCase)) continue;
+                            if (name.Contains("embedding", StringComparison.OrdinalIgnoreCase) ||
+                                name.Contains("image", StringComparison.OrdinalIgnoreCase) ||
+                                name.Contains("tts", StringComparison.OrdinalIgnoreCase) ||
+                                name.Contains("audio", StringComparison.OrdinalIgnoreCase) ||
+                                name.Contains("robotics", StringComparison.OrdinalIgnoreCase)) continue;
+
+                            bool supportsGen = false;
+                            if (m.TryGetProperty("supportedGenerationMethods", out var methods) && methods.ValueKind == JsonValueKind.Array)
+                            {
+                                foreach (var meth in methods.EnumerateArray())
+                                    if (string.Equals(meth.GetString(), "generateContent", StringComparison.OrdinalIgnoreCase))
+                                        supportsGen = true;
+                            }
+                            if (supportsGen) found.Add(name);
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // Prioritize fast "flash" models first, newest first
+            _discoveredModels = found
+                .OrderByDescending(m => m.Contains("flash", StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(m => m.Contains("lite", StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(m => m, StringComparer.OrdinalIgnoreCase)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            return _discoveredModels;
+        }
+
         private async Task<string> CallGeminiAsync(string prompt, CancellationToken ct)
         {
-            var modelsToTry = new[] { _model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-1.5-flash" }
+            var discovered = await DiscoverGenerateContentModelsAsync(ct);
+            var modelsToTry = new List<string>();
+            if (!string.IsNullOrWhiteSpace(_model) && (discovered.Count == 0 || discovered.Contains(_model, StringComparer.OrdinalIgnoreCase)))
+                modelsToTry.Add(_model);
+            modelsToTry.AddRange(discovered);
+            if (modelsToTry.Count == 0)
+                modelsToTry.AddRange(new[] { _model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash" });
+
+            modelsToTry = modelsToTry
                 .Where(m => !string.IsNullOrWhiteSpace(m))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(8)
                 .ToList();
 
             Exception? lastEx = null;
@@ -115,8 +180,7 @@ namespace RentACar.AI.Services
                 {
                     string reason = ExtractApiError(body, (int)resp.StatusCode);
                     lastEx = new HttpRequestException($"Gemini ({candidateModel}): {reason}");
-                    // If 404 (model not found) or 429 (quota on this model), try next Gemini model
-                    if ((int)resp.StatusCode == 404 || (int)resp.StatusCode == 429)
+                    if ((int)resp.StatusCode == 404 || (int)resp.StatusCode == 429 || (int)resp.StatusCode == 400)
                         continue;
                     throw lastEx;
                 }
