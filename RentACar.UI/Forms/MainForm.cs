@@ -335,7 +335,7 @@ namespace RentACar.UI.Forms
             AddPage("ai", aiCtrl);
             AddPage("lookups", new LookupsControl(_services));
             AddPage("users", new UsersControl(_services, _currentUser.Id));
-            AddPage("reports", CreateModulePlaceholder("Menu_Reports"));
+            AddPage("reports", new ReportsControl(_services));
         }
 
         private void AddPage(string key, Control content)

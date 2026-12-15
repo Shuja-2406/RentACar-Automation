@@ -249,4 +249,10 @@
   <data name="Ai_Welcome" xml:space="preserve"><value>Merhaba! Seyahat planınızı (kişi sayısı, şehir, bütçe, vites) yazın; canlı veritabanımızdaki en uygun müsait araçları önereyim.</value></data>
   <data name="Ai_Send" xml:space="preserve"><value>Sor →</value></data>
   <data name="Ai_Placeholder" xml:space="preserve"><value>Örn. 5 kişilik aile, Antalya, 4 gün, otomatik, 3500 TL altı...</value></data>
+  <data name="Page_Reports_Sub" xml:space="preserve"><value>Resmi kiralama sözleşmelerini ve aylık gelir raporlarını önizleyin, yazdırın ve PDF olarak dışa aktarın</value></data>
+  <data name="Rep_Contract" xml:space="preserve"><value>Kiralama Sözleşmesi / Fatura</value></data>
+  <data name="Rep_Monthly" xml:space="preserve"><value>Aylık Gelir ve Filo</value></data>
+  <data name="Rep_ExportPdf" xml:space="preserve"><value>PDF Dışa Aktar</value></data>
+  <data name="Rep_Print" xml:space="preserve"><value>Yazdır</value></data>
+  <data name="Rep_Refresh" xml:space="preserve"><value>Önizle</value></data>
 </root>

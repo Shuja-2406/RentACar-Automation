@@ -249,4 +249,10 @@
   <data name="Ai_Welcome" xml:space="preserve"><value>Hello! Describe your trip (passengers, city, budget, transmission) and I will recommend the best available cars from your live database.</value></data>
   <data name="Ai_Send" xml:space="preserve"><value>Ask AI →</value></data>
   <data name="Ai_Placeholder" xml:space="preserve"><value>e.g. Family of 5 going to Antalya for 4 days, automatic, under 3500 TL...</value></data>
+  <data name="Page_Reports_Sub" xml:space="preserve"><value>Preview, print, and export official rental contracts and monthly revenue reports to PDF</value></data>
+  <data name="Rep_Contract" xml:space="preserve"><value>Rental Contract / Invoice</value></data>
+  <data name="Rep_Monthly" xml:space="preserve"><value>Monthly Revenue &amp; Fleet</value></data>
+  <data name="Rep_ExportPdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="Rep_Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Rep_Refresh" xml:space="preserve"><value>Preview</value></data>
 </root>
