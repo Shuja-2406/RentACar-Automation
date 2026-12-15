@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\RentACar.Entities\RentACar.Entities.csproj" />
+    <ProjectReference Include="..\RentACar.Business\RentACar.Business.csproj" />
+    <ProjectReference Include="..\RentACar.AI\RentACar.AI.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

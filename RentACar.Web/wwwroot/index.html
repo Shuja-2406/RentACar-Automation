@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon-red" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DriveNova — Rent a Car Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-backdrop">
+    <div class="login-card">
+      <div class="login-hero">
+        <img src="/images/hero_login_carbon.jpg" alt="DriveNova Showroom" class="login-hero-img" />
+        <div class="login-hero-scrim"></div>
+        <div class="login-hero-content">
+          <div class="brand-wordmark">DRIVENOVA</div>
+          <h1 data-i18n="Login_Headline">DRIVE YOUR PERFECT JOURNEY</h1>
+          <p data-i18n="Login_Subtitle">Sign in to manage fleet, reservations, rentals &amp; AI insights</p>
+        </div>
+        <div class="login-seam"></div>
+      </div>
+
+      <div class="login-form-pane">
+        <div class="login-top-actions">
+          <button id="login-lang-btn" class="btn btn-secondary btn-sm">Türkçe</button>
+        </div>
+        <div class="login-form-inner">
+          <h2 data-i18n="Login_Welcome">Welcome back</h2>
+          <p class="muted" data-i18n="Login_WelcomeSub">Please enter your account details</p>
+
+          <form id="login-form">
+            <label class="field-label" data-i18n="Login_Username">Username</label>
+            <input id="login-user" type="text" class="input" value="Shuja06" autocomplete="username" required />
+
+            <label class="field-label" data-i18n="Login_Password">Password</label>
+            <div class="pass-wrap">
+              <input id="login-pass" type="password" class="input" value="admin123" autocomplete="current-password" required />
+              <button type="button" id="toggle-pass-btn" class="pass-eye" title="Show/Hide">👁</button>
+            </div>
+
+            <div id="login-error" class="error-banner hidden"></div>
+
+            <button type="submit" id="login-submit" class="btn btn-primary btn-block btn-pill" data-i18n="Login_SignIn">SIGN IN</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-wordmark">DRIVENOVA</div>
+        <span class="brand-sub">RENT A CAR</span>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-indicator" id="nav-indicator"></div>
+
+        <div class="nav-group" data-i18n="Menu_GroupOperations">OPERATIONS</div>
+        <button class="nav-item active" data-page="dashboard"><span class="nav-ico">📊</span><span data-i18n="Menu_Dashboard">Dashboard</span></button>
+        <button class="nav-item" data-page="new_rental"><span class="nav-ico">⚡</span><span data-i18n="Menu_NewRental">New Rental</span></button>
+        <button class="nav-item" data-page="returns"><span class="nav-ico">🔄</span><span data-i18n="Menu_Returns">Vehicle Return</span></button>
+        <button class="nav-item" data-page="reservations"><span class="nav-ico">📅</span><span data-i18n="Menu_Reservations">Reservations</span></button>
+
+        <div class="nav-group" data-i18n="Menu_GroupManagement">MANAGEMENT</div>
+        <button class="nav-item" data-page="fleet"><span class="nav-ico">🚗</span><span data-i18n="Menu_Fleet">Fleet &amp; Vehicles</span></button>
+        <button class="nav-item" data-page="customers"><span class="nav-ico">👥</span><span data-i18n="Menu_Customers">Customers</span></button>
+        <button class="nav-item" data-page="maintenance"><span class="nav-ico">🔧</span><span data-i18n="Menu_Maintenance">Maintenance</span></button>
+        <button class="nav-item" data-page="lookups"><span class="nav-ico">🗂️</span><span data-i18n="Menu_Lookups">Lookups</span></button>
+        <button class="nav-item" id="nav-users" data-page="users"><span class="nav-ico">🛡️</span><span data-i18n="Menu_Users">Users</span></button>
+
+        <div class="nav-group" data-i18n="Menu_GroupInsights">INSIGHTS</div>
+        <button class="nav-item" data-page="payments"><span class="nav-ico">💳</span><span data-i18n="Menu_Payments">Payments</span></button>
+        <button class="nav-item" data-page="reports"><span class="nav-ico">📄</span><span data-i18n="Menu_Reports">Reports</span></button>
+        <button class="nav-item" data-page="ai"><span class="nav-ico">✨</span><span data-i18n="Menu_AiAssistant">AI Assistant</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-logout" class="btn btn-secondary btn-block btn-sm" data-i18n="Btn_Logout">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <div class="main-column">
+      <header class="command-bar">
+        <div id="active-section-title" class="command-title">Dashboard</div>
+        <div class="command-actions">
+          <button id="btn-currency" class="btn btn-secondary btn-sm">₺ TRY</button>
+          <button id="btn-lang" class="btn btn-secondary btn-sm">Türkçe</button>
+          <div class="dropdown">
+            <button id="btn-theme" class="btn btn-secondary btn-sm">Theme ▾</button>
+            <div id="theme-menu" class="dropdown-menu hidden">
+              <button class="dropdown-item" data-set-theme="carbon-red">Carbon Fibre &amp; Royal Red</button>
+              <button class="dropdown-item" data-set-theme="royal-purple">Royal Purple &amp; Gold</button>
+              <button class="dropdown-item" data-set-theme="midnight-blue">Midnight Blue &amp; Amber</button>
+              <button class="dropdown-item" data-set-theme="emerald-yellow">Emerald &amp; Yellow</button>
+              <div class="dropdown-sep"></div>
+              <button class="dropdown-item" id="btn-toggle-dark">Toggle Dark / Light Mode</button>
+            </div>
+          </div>
+          <div id="user-pill" class="user-pill">Shuja06 · Admin</div>
+          <button id="btn-fullscreen" class="btn btn-secondary btn-sm" title="Fullscreen">⛶</button>
+        </div>
+      </header>
+
+      <main id="page-container" class="page-container"></main>
+    </div>
+  </div>
+
+  <!-- MODAL HOST -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOAST HOST -->
+  <div id="toast-host" class="toast-host"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
