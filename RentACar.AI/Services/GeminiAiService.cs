@@ -15,10 +15,10 @@ namespace RentACar.AI.Services
         public string ProviderName => $"Google Gemini ({_model})";
         public bool IsConfigured => !string.IsNullOrWhiteSpace(_apiKey) && !_apiKey.Contains("YOUR_GEMINI");
 
-        public GeminiAiService(string apiKey, string model = "gemini-2.5-flash", HttpClient? http = null)
+        public GeminiAiService(string apiKey, string model = "gemini-3-flash-preview", HttpClient? http = null)
         {
             _apiKey = apiKey;
-            _model = string.IsNullOrWhiteSpace(model) ? "gemini-2.5-flash" : model;
+            _model = string.IsNullOrWhiteSpace(model) || model.Contains("2.5") ? "gemini-3-flash-preview" : model;
             _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
         }
 
@@ -85,99 +85,37 @@ namespace RentACar.AI.Services
             return ParseDamageJson(raw, ProviderName);
         }
 
-        private List<string>? _discoveredModels;
-
-        private async Task<List<string>> DiscoverGenerateContentModelsAsync(CancellationToken ct)
-        {
-            if (_discoveredModels != null && _discoveredModels.Count > 0)
-                return _discoveredModels;
-
-            var found = new List<string>();
-            try
-            {
-                string listUrl = $"https://generativelanguage.googleapis.com/v1beta/models?key={Uri.EscapeDataString(_apiKey)}";
-                using var resp = await _http.GetAsync(listUrl, ct);
-                if (resp.IsSuccessStatusCode)
-                {
-                    string body = await resp.Content.ReadAsStringAsync(ct);
-                    using var doc = JsonDocument.Parse(body);
-                    if (doc.RootElement.TryGetProperty("models", out var arr) && arr.ValueKind == JsonValueKind.Array)
-                    {
-                        foreach (var m in arr.EnumerateArray())
-                        {
-                            string name = m.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
-                            if (name.StartsWith("models/", StringComparison.OrdinalIgnoreCase))
-                                name = name["models/".Length..];
-
-                            if (!name.Contains("gemini", StringComparison.OrdinalIgnoreCase)) continue;
-                            if (name.Contains("embedding", StringComparison.OrdinalIgnoreCase) ||
-                                name.Contains("image", StringComparison.OrdinalIgnoreCase) ||
-                                name.Contains("tts", StringComparison.OrdinalIgnoreCase) ||
-                                name.Contains("audio", StringComparison.OrdinalIgnoreCase) ||
-                                name.Contains("robotics", StringComparison.OrdinalIgnoreCase)) continue;
-
-                            bool supportsGen = false;
-                            if (m.TryGetProperty("supportedGenerationMethods", out var methods) && methods.ValueKind == JsonValueKind.Array)
-                            {
-                                foreach (var meth in methods.EnumerateArray())
-                                    if (string.Equals(meth.GetString(), "generateContent", StringComparison.OrdinalIgnoreCase))
-                                        supportsGen = true;
-                            }
-                            if (supportsGen) found.Add(name);
-                        }
-                    }
-                }
-            }
-            catch { }
-
-            // Prioritize standard fast "flash" models first (e.g. gemini-2.5-flash), then lite/other gemini models
-            _discoveredModels = found
-                .OrderByDescending(m => m.Equals("gemini-2.5-flash", StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(m => m.Equals("gemini-2.0-flash", StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(m => m.Contains("flash", StringComparison.OrdinalIgnoreCase) && !m.Contains("lite", StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(m => m.Contains("flash", StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(m => m, StringComparer.OrdinalIgnoreCase)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
-
-            return _discoveredModels;
-        }
-
         private async Task<string> CallGeminiAsync(string prompt, CancellationToken ct)
         {
-            var discovered = await DiscoverGenerateContentModelsAsync(ct);
-            var modelsToTry = new List<string>();
-            if (!string.IsNullOrWhiteSpace(_model) && (discovered.Count == 0 || discovered.Contains(_model, StringComparer.OrdinalIgnoreCase)))
-                modelsToTry.Add(_model);
-            modelsToTry.AddRange(discovered);
-            if (modelsToTry.Count == 0)
-                modelsToTry.AddRange(new[] { _model, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash" });
+            // Verified fastest live models first, then discovered fallbacks
+            var preferred = new[]
+            {
+                _model,
+                "gemini-3-flash-preview",
+                "gemini-flash-lite-latest",
+                "gemini-3.1-flash-lite",
+                "gemini-3.1-flash-lite-preview"
+            };
 
-            modelsToTry = modelsToTry
-                .Where(m => !string.IsNullOrWhiteSpace(m))
+            var modelsToTry = preferred
+                .Where(m => !string.IsNullOrWhiteSpace(m) && !m.Contains("2.5", StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Take(8)
                 .ToList();
 
             Exception? lastEx = null;
             foreach (var candidateModel in modelsToTry)
             {
                 string url = $"https://generativelanguage.googleapis.com/v1beta/models/{candidateModel}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
-                bool is25 = candidateModel.Contains("2.5", StringComparison.OrdinalIgnoreCase);
-                object genConfig = is25
-                    ? new { temperature = 0.2, responseMimeType = "application/json", thinkingConfig = new { thinkingBudget = 0 } }
-                    : new { temperature = 0.2, responseMimeType = "application/json" };
-
                 var payload = new
                 {
                     contents = new[] { new { parts = new[] { new { text = prompt } } } },
-                    generationConfig = genConfig
+                    generationConfig = new { temperature = 0.2 }
                 };
 
                 try
                 {
                     using var perTryCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                    perTryCts.CancelAfter(TimeSpan.FromSeconds(15));
+                    perTryCts.CancelAfter(TimeSpan.FromSeconds(12));
                     using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
                     using var resp = await _http.PostAsync(url, content, perTryCts.Token);
                     string body = await resp.Content.ReadAsStringAsync(perTryCts.Token);
@@ -187,7 +125,6 @@ namespace RentACar.AI.Services
                         int code = (int)resp.StatusCode;
                         string reason = ExtractApiError(body, code);
                         lastEx = new HttpRequestException($"Gemini ({candidateModel}): {reason}");
-                        // Try next discovered Gemini model on 400/404/429/5xx (e.g. 503 high demand)
                         if (code == 400 || code == 404 || code == 429 || code >= 500)
                             continue;
                         throw lastEx;
@@ -204,7 +141,7 @@ namespace RentACar.AI.Services
                 }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
-                    lastEx = new TimeoutException($"Gemini ({candidateModel}): timed out after 15s");
+                    lastEx = new TimeoutException($"Gemini ({candidateModel}): timed out after 12s");
                     continue;
                 }
             }
