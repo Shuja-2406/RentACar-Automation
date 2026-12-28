@@ -135,10 +135,12 @@ namespace RentACar.AI.Services
             }
             catch { }
 
-            // Prioritize fast "flash" models first, newest first
+            // Prioritize standard fast "flash" models first (e.g. gemini-2.5-flash), then lite/other gemini models
             _discoveredModels = found
-                .OrderByDescending(m => m.Contains("flash", StringComparison.OrdinalIgnoreCase))
-                .ThenByDescending(m => m.Contains("lite", StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(m => m.Equals("gemini-2.5-flash", StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(m => m.Equals("gemini-2.0-flash", StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(m => m.Contains("flash", StringComparison.OrdinalIgnoreCase) && !m.Contains("lite", StringComparison.OrdinalIgnoreCase))
+                .ThenByDescending(m => m.Contains("flash", StringComparison.OrdinalIgnoreCase))
                 .ThenByDescending(m => m, StringComparer.OrdinalIgnoreCase)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
@@ -178,9 +180,11 @@ namespace RentACar.AI.Services
 
                 if (!resp.IsSuccessStatusCode)
                 {
-                    string reason = ExtractApiError(body, (int)resp.StatusCode);
+                    int code = (int)resp.StatusCode;
+                    string reason = ExtractApiError(body, code);
                     lastEx = new HttpRequestException($"Gemini ({candidateModel}): {reason}");
-                    if ((int)resp.StatusCode == 404 || (int)resp.StatusCode == 429 || (int)resp.StatusCode == 400)
+                    // Try next discovered Gemini model on 400/404/429/5xx (e.g. 503 high demand)
+                    if (code == 400 || code == 404 || code == 429 || code >= 500)
                         continue;
                     throw lastEx;
                 }
