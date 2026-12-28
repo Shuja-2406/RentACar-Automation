@@ -19,7 +19,7 @@ namespace RentACar.AI.Services
         {
             _apiKey = apiKey;
             _model = string.IsNullOrWhiteSpace(model) ? "gemini-2.5-flash" : model;
-            _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(18) };
+            _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
         }
 
         public async Task<AiAssistantResponse> AskAssistantAsync(
@@ -31,17 +31,12 @@ namespace RentACar.AI.Services
             var fleetJson = JsonSerializer.Serialize(availableFleet.Select(v => new
             {
                 v.Id,
-                v.Plate,
-                Brand = v.CarModel?.Brand?.Name,
-                Model = v.CarModel?.Name,
-                Category = v.Category?.Name,
+                Car = $"{v.CarModel?.Brand?.Name} {v.CarModel?.Name}",
+                Cat = v.Category?.Name,
                 City = v.Branch?.City,
-                Branch = v.Branch?.Name,
-                Fuel = v.FuelType.ToString(),
-                Transmission = v.Transmission.ToString(),
+                Trans = v.Transmission.ToString(),
                 v.Seats,
-                v.LuggageCount,
-                v.DailyPrice
+                Price = v.DailyPrice
             }));
 
             string lang = isTurkish ? "Turkish" : "English";
@@ -168,35 +163,50 @@ namespace RentACar.AI.Services
             foreach (var candidateModel in modelsToTry)
             {
                 string url = $"https://generativelanguage.googleapis.com/v1beta/models/{candidateModel}:generateContent?key={Uri.EscapeDataString(_apiKey)}";
+                bool is25 = candidateModel.Contains("2.5", StringComparison.OrdinalIgnoreCase);
+                object genConfig = is25
+                    ? new { temperature = 0.2, responseMimeType = "application/json", thinkingConfig = new { thinkingBudget = 0 } }
+                    : new { temperature = 0.2, responseMimeType = "application/json" };
+
                 var payload = new
                 {
                     contents = new[] { new { parts = new[] { new { text = prompt } } } },
-                    generationConfig = new { temperature = 0.2, responseMimeType = "application/json" }
+                    generationConfig = genConfig
                 };
 
-                using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-                using var resp = await _http.PostAsync(url, content, ct);
-                string body = await resp.Content.ReadAsStringAsync(ct);
-
-                if (!resp.IsSuccessStatusCode)
+                try
                 {
-                    int code = (int)resp.StatusCode;
-                    string reason = ExtractApiError(body, code);
-                    lastEx = new HttpRequestException($"Gemini ({candidateModel}): {reason}");
-                    // Try next discovered Gemini model on 400/404/429/5xx (e.g. 503 high demand)
-                    if (code == 400 || code == 404 || code == 429 || code >= 500)
-                        continue;
-                    throw lastEx;
-                }
+                    using var perTryCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    perTryCts.CancelAfter(TimeSpan.FromSeconds(15));
+                    using var content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                    using var resp = await _http.PostAsync(url, content, perTryCts.Token);
+                    string body = await resp.Content.ReadAsStringAsync(perTryCts.Token);
 
-                _model = candidateModel;
-                using var doc = JsonDocument.Parse(body);
-                return doc.RootElement
-                    .GetProperty("candidates")[0]
-                    .GetProperty("content")
-                    .GetProperty("parts")[0]
-                    .GetProperty("text")
-                    .GetString() ?? string.Empty;
+                    if (!resp.IsSuccessStatusCode)
+                    {
+                        int code = (int)resp.StatusCode;
+                        string reason = ExtractApiError(body, code);
+                        lastEx = new HttpRequestException($"Gemini ({candidateModel}): {reason}");
+                        // Try next discovered Gemini model on 400/404/429/5xx (e.g. 503 high demand)
+                        if (code == 400 || code == 404 || code == 429 || code >= 500)
+                            continue;
+                        throw lastEx;
+                    }
+
+                    _model = candidateModel;
+                    using var doc = JsonDocument.Parse(body);
+                    return doc.RootElement
+                        .GetProperty("candidates")[0]
+                        .GetProperty("content")
+                        .GetProperty("parts")[0]
+                        .GetProperty("text")
+                        .GetString() ?? string.Empty;
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    lastEx = new TimeoutException($"Gemini ({candidateModel}): timed out after 15s");
+                    continue;
+                }
             }
 
             throw lastEx ?? new InvalidOperationException("Gemini request failed.");
